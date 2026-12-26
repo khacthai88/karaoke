@@ -2,7 +2,7 @@
 <html lang="vi" data-mau="1">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube.com; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube.com; connect-src 'self' https://www.googleapis.com wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ung Dung Karaoke</title>
@@ -53,6 +53,7 @@
     <p id="goi" class="nho"></p>
     <ul id="bai" class="ds"></ul>
     <div id="ngoai">
+      <button id="tim-yt" class="nut" hidden>Tìm trên YouTube</button>
       <a id="yt" class="nut" target="_blank" rel="noopener">Tìm trên YouTube</a>
       <p>Chọn video, bấm Chia sẻ rồi Sao chép đường liên kết. Quay lại đây bấm <b>Dán link</b>.</p>
     </div>
@@ -99,6 +100,10 @@
   </section>
 
   <section id="p-dat" aria-label="Cài đặt" hidden>
+    <h2>Tìm trực tiếp trên YouTube</h2>
+    <p class="nho">Dán khoá YouTube Data API của bạn vào đây để tìm mọi bài ngay trong app. Khoá chỉ lưu trên máy này.</p>
+    <input id="khoa" type="password" autocomplete="off" spellcheck="false" placeholder="Khoá YouTube Data API" aria-label="Khoá YouTube Data API">
+    <p id="khoa-y" class="nho" role="status"></p>
     <h2 id="h-tv">Hát trên TV</h2>
     <label class="gat"><span><b>Dùng app YouTube trên TV</b>Bấm bài nào thì mở bài đó bằng app YouTube, không cần trình duyệt TV</span><input type="checkbox" id="yt-app"></label>
     <p class="nho">Nối một lần: mở app YouTube trên TV và trên điện thoại, cùng Wi-Fi. Trên điện thoại bấm biểu tượng truyền màn hình rồi chọn TV. Nếu không thấy TV, vào cài đặt của app YouTube trên TV, chọn Liên kết bằng mã TV, rồi nhập mã đó trong app YouTube trên điện thoại.</p>
@@ -150,6 +155,7 @@
   <button data-hoi="1" class="chinh">Loa ngoài<small>Micro thu luôn tiếng nhạc từ loa. File có cả nhạc nhưng kém rõ hơn.</small></button>
   <button data-hoi="" class="chu">Để sau</button>
 </dialog>
+<script src="khoa.js"></script>
 <script src="bai.js"></script>
 <script src="noi.js"></script>
 <script src="app.js"></script>

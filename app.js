@@ -43,7 +43,7 @@ let them = doc('them', []); them = Array.isArray(them) ? them.filter(x => x && l
 /* Mỗi bài có vài bản karaoke. Bản đã chọn được nhớ theo tên bài. */
 let chon = doc('chon', {}); if (!chon || typeof chon !== 'object' || Array.isArray(chon)) chon = {};
 const SO = BAI.map(([t, a, v]) => ({ t, a, v, k: t + '|' + a, f: fold(t + ' ' + a), get id() { return laId(chon[this.k]) ? chon[this.k] : v[0][0]; } }));
-const cuaBan = id => SO.find(x => x.v.some(v => v[0] === id)), goc = x => ({ id: x.id, t: x.t, a: x.a, ...(x.moi && { moi: true }) });
+const cuaBan = id => SO.find(x => chon[x.k] === id || x.v.some(v => v[0] === id)), goc = x => ({ id: x.id, t: x.t, a: x.a, ...(x.moi && { moi: true }) });
 let xemBan = null;
 let cho = [], bai = null, chiHuy = false;
 const tatCa = () => [...them, ...SO];
@@ -68,9 +68,61 @@ function dongBan(x, [id, tua, kenh, dai]) {
   i.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.removeAttribute('src');
   o.append(i); if (dai) o.append(el('span', 'dai', dai));
   b.append(o, el('span', 'tua', tua), el('small', '', kenh)); b.title = tua;
-  b.onclick = () => { if (dangThu()) return bao('Đang thu. Bấm nút tròn để dừng trước khi đổi bài.'); chon[x.k] = id; ghi('chon', chon); hat(y); if (tv) ve(); };
+  b.onclick = () => { if (dangThu()) return bao('Đang thu. Bấm nút tròn để dừng trước khi đổi bài.'); if (x.k) { chon[x.k] = id; ghi('chon', chon); } else if (!tatCa().some(z => z.id === id)) { them.unshift(y); them = them.slice(0, 300); ghi('them', them); } hat(y); if (tv) ve(); };
   const p = el('button', 'phu', '+'); p.setAttribute('aria-label', 'Thêm vào hàng chờ ' + tua); p.onclick = () => xepCho(y); li.append(b, p); return li;
 }
+/* ---------- Tìm trực tiếp trên YouTube ----------
+   Mỗi khoá có 100 lượt tìm một ngày, nên chỉ tự tìm khi kho không có bài, còn lại chờ bấm nút hoặc Enter; kết quả được nhớ 7 ngày. */
+const KHOA_CHUNG = typeof KHOA === 'string' ? KHOA : '';
+const HAN = 7 * 864e5, coKhoa = () => { const k = doc('khoa', ''); return (typeof k === 'string' && k) || KHOA_CHUNG; };
+let nhoTim = doc('tim', {}), yt = null, hen = 0; if (!nhoTim || typeof nhoTim !== 'object' || Array.isArray(nhoTim)) nhoTim = {};
+const cauTim = q => { const s = q.trim().replace(/\s+/g, ' ').slice(0, 90); return /karaoke|beat|instrumental/i.test(s) ? s : s + ' karaoke'; };
+const chuThuong = s => new DOMParser().parseFromString(String(s), 'text/html').documentElement.textContent;
+const doDai = s => { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || ''); if (!m) return ''; const h = +m[1] || 0, p = +m[2] || 0, g = String(+m[3] || 0).padStart(2, '0'); return h ? h + ':' + String(p).padStart(2, '0') + ':' + g : p + ':' + g; };
+async function goiYt(duong, t) {
+  const r = await fetch('https://www.googleapis.com/youtube/v3/' + duong + '?' + new URLSearchParams({ ...t, key: coKhoa() }), { credentials: 'omit' });
+  const j = await r.json(); if (r.ok) return j;
+  const e = j.error || {}; throw { loi: [e.message, ...(e.errors || []).map(x => x.reason), ...(e.details || []).map(x => x.reason)].join(' ') };
+}
+async function timYt(q) {
+  const cau = cauTim(q), f = fold(cau); if (!coKhoa() || (yt && yt.f === f && !yt.loi)) return;
+  clearTimeout(hen); const x = yt = { f, ds: null, loi: '' }, cu = nhoTim[f];
+  if (cu && Date.now() - cu.n < HAN && Array.isArray(cu.r)) { x.ds = cu.r; return ve(); }
+  ve();
+  try {
+    const j = await goiYt('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', videoSyndicated: 'true', maxResults: 16, regionCode: 'VN', q: cau });
+    const ds = (j.items || []).filter(i => i.id && laId(i.id.videoId)).map(i => [i.id.videoId, chuThuong(i.snippet.title).slice(0, 120), chuThuong(i.snippet.channelTitle).slice(0, 60), '']);
+    if (ds.length) try { const d = await goiYt('videos', { part: 'contentDetails', id: ds.map(v => v[0]).join() }); for (const i of d.items || []) { const v = ds.find(v => v[0] === i.id); if (v) v[3] = doDai(i.contentDetails.duration); } } catch {}
+    x.ds = ds; nhoTim[f] = { n: Date.now(), r: ds };
+    nhoTim = Object.fromEntries(Object.entries(nhoTim).filter(([, v]) => v && Date.now() - v.n < HAN).sort((a, b) => b[1].n - a[1].n).slice(0, 80)); ghi('tim', nhoTim);
+  } catch (e) {
+    const l = e && e.loi || '';
+    x.loi = /quota|rateLimit/i.test(l) ? 'Hôm nay đã hết 100 lượt tìm YouTube. Khoảng 15 giờ sẽ có lại, trong lúc chờ dùng bài có sẵn hoặc Dán link.' : /referer|referrer/i.test(l) ? 'Khoá này chưa cho phép trang ' + location.host + '.' : /API key|keyInvalid|API_KEY/i.test(l) ? 'Khoá YouTube không đúng. Kiểm tra lại trong Cài đặt.' : /not been used|disabled|accessNotConfigured/i.test(l) ? 'Chưa bật YouTube Data API v3 cho khoá này.' : 'Không tìm được trên YouTube. Kiểm tra mạng rồi thử lại.';
+  }
+  if (yt === x) ve();
+}
+function henTim() {
+  clearTimeout(hen); const q = $('q').value.trim(), tu = fold(q).split(' ').filter(Boolean);
+  if (!coKhoa() || q.length < 3) return;
+  const f = fold(cauTim(q)); if (nhoTim[f] && Date.now() - nhoTim[f].n < HAN) return void timYt(q);
+  if (SO.some(x => tu.every(w => x.f.includes(w)))) return;
+  hen = setTimeout(() => { if (!xemBan && $('q').value.trim() === q) timYt(q); }, 900);
+}
+const cauNay = () => xemBan ? xemBan.t + ' ' + (xemBan.a || '') : $('q').value;
+function dongYt(x) {
+  if (!yt || !cauNay().trim() || yt.f !== fold(cauTim(cauNay()))) return [];
+  if (yt.loi) return [el('li', 'muc', yt.loi)]; if (!yt.ds) return [el('li', 'muc', 'Đang tìm trên YouTube…')];
+  const co = new Set(x ? x.v.map(v => v[0]) : []), ds = yt.ds.filter(v => !co.has(v[0]));
+  return ds.length ? [el('li', 'muc', 'Từ YouTube'), ...ds.map(v => dongBan(x || { t: v[1], a: v[2] }, v))] : [el('li', 'muc', 'YouTube không có thêm bản nào.')];
+}
+function nutYt(q) {
+  const b = $('tim-yt'), co = coKhoa() && q.trim() && !(yt && !yt.loi && yt.f === fold(cauTim(q)));
+  b.hidden = !co; b.textContent = xemBan ? 'Tìm thêm bản khác trên YouTube' : 'Tìm "' + (q.length > 24 ? q.slice(0, 24) + '…' : q) + '" trên YouTube'; b.onclick = () => timYt(q);
+  if (coKhoa()) $('yt').textContent = 'Mở YouTube ở tab khác';
+}
+$('khoa').value = doc('khoa', '') || '';
+const veKhoa = () => { $('khoa-y').textContent = doc('khoa', '') ? 'Đang dùng khoá của bạn, 100 lượt tìm mỗi ngày.' : KHOA_CHUNG ? 'Đang dùng khoá chung của trang.' : 'Chưa có khoá, app chỉ tìm trong ' + SO.length + ' bài có sẵn.'; }; veKhoa();
+$('khoa').onchange = () => { const k = $('khoa').value.trim(); if (k && !/^[\w-]{20,80}$/.test(k)) return void ($('khoa-y').textContent = 'Khoá này không đúng dạng. Sao chép lại nguyên khoá rồi dán.'); ghi('khoa', k); yt = null; veKhoa(); ve(); };
 function ve() {
   const q = $('q').value.trim(), f = fold(q), tu = f.split(' ').filter(Boolean), huy = x => fold(x.t + ' ' + (x.a || '')).includes('ha an huy') || HUY.has(x.id) || (x.v && x.v.some(v => HUY.has(v[0])));
   const s = bai && cuaBan(bai.id); $('doi-ban').hidden = !s || s.v.length < 2;
@@ -81,7 +133,7 @@ function ve() {
   if (xemBan) {
     const x = xemBan, li = el('li', 'dau'), b = el('button', 'chu', 'Về sổ bài hát'); b.onclick = () => { xemBan = null; ve(); }; li.append(b, el('b', '', x.t), el('small', '', x.a));
     $('goi').textContent = 'Chọn một bản để hát. Lần sau bấm tên bài là hát luôn bản này.';
-    return $('bai').replaceChildren(li, ...x.v.map(v => dongBan(x, v)));
+    nutYt(x.t + ' ' + (x.a || '')); return $('bai').replaceChildren(li, ...x.v.map(v => dongBan(x, v)), ...dongYt(x));
   }
   const ds = tatCa().filter(x => { const g = x.f || fold(x.t + ' ' + (x.a || '')); return tu.every(w => g.includes(w)) && (!chiHuy || huy(x)); });
   if (f) { const hang = x => { const t = fold(x.t); return t.startsWith(f) ? 0 : (' ' + t).includes(' ' + f) ? 1 : 2; }; ds.sort((a, b) => hang(a) - hang(b)); }
@@ -89,8 +141,10 @@ function ve() {
     ...(them.includes(x) ? [['×', 'Xoá khỏi sổ', () => { them = them.filter(y => y !== x); ghi('them', them); ve(); }]] : []),
     ['+', 'Thêm vào hàng chờ', () => xepCho(x)]]));
   const cac = q.length > 1 ? ds.filter(x => x.v).slice(0, 6).flatMap(x => x.v.map(v => dongBan(x, v))).slice(0, 24) : [];
+  nutYt(q);
   if (cac.length) hien.push(el('li', 'muc', 'Các bản karaoke'), ...cac);
-  $('goi').textContent = q && !ds.length ? 'Kho chưa có bài này. Bấm nút dưới để tìm trên YouTube.' : q || chiHuy ? '' : 'Có sẵn ' + SO.length + ' bài. Gõ tới đâu hiện tới đó, không cần dấu.';
+  const tuYt = dongYt(null); hien.push(...tuYt);
+  $('goi').textContent = q && !ds.length ? (tuYt.length ? '' : coKhoa() ? 'Kho chưa có bài này.' : 'Kho chưa có bài này. Bấm nút dưới để tìm trên YouTube.') : q || chiHuy ? '' : 'Có sẵn ' + SO.length + ' bài. Gõ tới đâu hiện tới đó, không cần dấu.';
   $('bai').replaceChildren(...hien);
 }
 function veCho() {
@@ -101,8 +155,8 @@ function veCho() {
   }));
   $('cho-trong').hidden = ds.length > 0; $('so').hidden = !ds.length; $('so').textContent = ds.length;
 }
-$('q').oninput = () => { const id = tuLink($('q').value); xemBan = null; if (id) { $('q').value = ''; hatLink(id); } ve(); };
-$('q').onkeydown = e => { if (e.key === 'Enter') $('q').blur(); };
+$('q').oninput = () => { const id = tuLink($('q').value); xemBan = null; if (id) { $('q').value = ''; hatLink(id); } ve(); henTim(); };
+$('q').onkeydown = e => { if (e.key === 'Enter') { if (coKhoa() && $('q').value.trim()) timYt($('q').value); $('q').blur(); } };
 $('huy').onclick = () => { chiHuy = !chiHuy; xemBan = null; ve(); };
 $('doi-ban').onclick = () => { xemBan = bai && cuaBan(bai.id); if (!xemBan) return; $('q').value = ''; mo('bai'); ve(); };
 $('ngau').onclick = () => { const b = dangHat(), ds = tatCa().filter(x => !b || x.id !== b.id); hat(ds[Math.floor(Math.random() * ds.length)]); };

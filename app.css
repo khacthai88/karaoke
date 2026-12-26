@@ -243,3 +243,5 @@ main .bai small,main .kq small,main .nho,main .gat span{color:#d5e0ff}
 #vong{position:absolute;left:51.562%;top:11.111%;width:39.375%;aspect-ratio:1;border-radius:50%;overflow:hidden}
 #vong img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 #vong img.hien{opacity:1}
+/* Khoá tìm YouTube */
+#khoa{font:inherit;width:100%;height:46px;border:1px solid var(--vien);border-radius:23px;background:var(--o);color:var(--loi);padding:0 16px;margin:8px 0 4px}
