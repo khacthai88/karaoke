@@ -124,7 +124,35 @@ dialog small{display:block;font-size:14px;font-weight:400;line-height:1.4;margin
   main,#thanh{padding-right:env(safe-area-inset-right)}
   #man{max-height:calc(100dvh - 48px)}
 }
-@media (min-width:700px) and (min-height:561px){body{max-width:560px;margin:0 auto}}
+@media (min-width:700px) and (max-width:899px) and (min-height:561px){body{max-width:640px;margin:0 auto}}
+
+/* Máy tính: thanh mục bên trái, sân khấu ở giữa, danh sách bên phải */
+@media (min-width:900px) and (min-height:561px){
+  body{grid-template:minmax(0,1fr)/96px minmax(0,1fr) clamp(340px,31vw,460px)}
+  #thanh,.tv #thanh{grid-area:1/1;grid-template:none;grid-auto-rows:auto;align-content:start;gap:10px;padding:20px 8px;box-shadow:1px 0 0 var(--vien)}
+  #thanh button[data-p]{width:100%;min-height:64px;font-size:13.5px;border-radius:12px}
+  #thanh button[aria-current=page]{background:var(--ban)}
+  #rec{order:-1;margin:4px 0 14px}
+  #san{grid-area:1/2;display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:24px}
+  #san>*{width:min(100%,calc((100dvh - 150px)*16/9));margin-inline:auto;flex:none}
+  #man{border-radius:16px}
+  #trong{padding-left:6%}
+  #trong b{font-size:clamp(34px,4.4vw,68px)}
+  #trong span{font-size:clamp(17px,1.5vw,23px)}
+  #bang{padding:16px 4px 0;min-height:64px}
+  #ten{font-size:clamp(22px,2vw,32px)}
+  #gio{font-size:22px}
+  #nhung,#bao{border-radius:12px;margin-top:12px}
+  main{grid-area:1/3;box-shadow:-1px 0 0 var(--vien);scrollbar-width:thin;scrollbar-color:var(--ban) transparent}
+  section{padding:24px 20px 32px}
+  #p-bai .tim{position:sticky;top:0;z-index:1;margin:-24px -20px 0;padding:24px 20px 10px;background:var(--phong)}
+}
+@media (hover:hover){
+  .ds li:hover{background:var(--ghe)}
+  .ds .phu:hover,#thanh button[data-p]:hover{color:var(--loi)}
+  .loc button:not([aria-pressed=true]):hover,.chon button:not([aria-checked=true]):hover{background:var(--ban)}
+  button,.nut,input[type=range],input[type=checkbox]{cursor:pointer}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Nối với TV */
@@ -148,3 +176,6 @@ dialog small{display:block;font-size:14px;font-weight:400;line-height:1.4;margin
 #dat-chinh{margin-top:6px}
 /* App YouTube có hàng chờ riêng nên ẩn dấu + */
 .yt:not(.tv) #bai .phu[aria-label^="Thêm"]{display:none}
+#phim-o{display:none}
+#phim-o h2{margin-top:22px!important}
+@media (min-width:900px) and (hover:hover){#phim-o{display:block}}

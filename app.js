@@ -20,6 +20,16 @@ function bao(t, link, lau) {
   if (t && !lau) baoHen = setTimeout(() => { $('bao').hidden = true; }, link ? 12000 : 6000);
 }
 
+/* Phím tắt trên máy tính: cách để phát/dừng, R để thu/dừng thu */
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('hoi').open || e.target.closest('input:not([type=range]):not([type=checkbox]),textarea')) return;
+  if (e.code === 'KeyR' && !tv) { e.preventDefault(); $('rec').click(); }
+  else if (e.code === 'Space' && !e.target.closest('button,a,input')) {
+    e.preventDefault(); if (dangThu()) return;
+    if (tv) $('dk-choi').click(); else if (ct && !$('p-thu').hidden) $('pp').click(); else if (sanSang) try { tt === 1 ? player.pauseVideo() : player.playVideo(); } catch {}
+  }
+});
+
 /* ---------- Chuyển mục ---------- */
 function mo(p) {
   for (const k of ['bai', 'cho', 'thu', 'dat']) $('p-' + k).hidden = k !== p;
@@ -231,7 +241,7 @@ async function moCt(tin, am) {
   dung(); ct = { tin, am: tin.id ? null : am, buf: null, lv: 1, luot: 0 }; $('kho').hidden = true; $('ct').hidden = false; $('ct-ten').value = tin.ten;
   anHang(); $('kem').checked = !tin.loa && !!tin.vid;
   $('pos').max = tin.dai; $('pos').value = 0; veKeo(mucCua(tin)); viTri(); document.querySelector('main').scrollTop = 0;
-  $('ghi-chu').textContent = tin.loa ? 'File có cả giọng và nhạc phát ra loa.' : 'File chỉ có giọng hát, vì điện thoại không cho thu nhạc từ video.';
+  $('ghi-chu').textContent = tin.loa ? 'File có cả giọng và nhạc phát ra loa.' : 'File chỉ có giọng hát, vì trình duyệt không cho thu nhạc từ video.';
   await locLai(am);
 }
 function dongCt() { dung(); boFile(); ct = null; $('ct').hidden = true; $('kho').hidden = false; veThuDs(); }
