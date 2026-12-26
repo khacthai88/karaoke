@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi" data-mau="1">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self' data: blob:; frame-src https://www.youtube.com; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ung Dung Karaoke</title>
+<meta name="description" content="Hát karaoke YouTube, thu giọng ngay trên điện thoại.">
+<meta name="theme-color" content="#071b38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ung Dung Karaoke">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="san">
+  <div id="man">
+    <div id="trong"><b>Ung Dung Karaoke</b><span>Chọn một bài để hát</span></div>
+  </div>
+  <div id="bang">
+    <p id="ten">Chưa chọn bài</p>
+    <p id="gio" role="timer"></p>
+  </div>
+  <div id="dk" hidden>
+    <div class="dk-dau"><p id="dk-tt" role="status"></p><button id="ngat" class="chu">Ngắt TV</button></div>
+    <p id="dk-ten"></p>
+    <p id="dk-ke"></p>
+    <div class="dk-nut"><button id="dk-lai">Hát lại</button><button id="dk-choi" class="chinh">Dừng</button><button id="dk-tiep">Bài tiếp</button></div>
+    <label class="dk-am">Âm lượng<input type="range" id="dk-am" min="0" max="100" value="100"></label>
+  </div>
+  <p id="nhung" hidden></p>
+  <p id="bao" role="status" hidden></p>
+</header>
+
+<main>
+  <section id="p-bai" aria-label="Bài hát">
+    <div class="tim">
+      <input id="q" type="search" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button id="dan">Dán link</button>
+    </div>
+    <div class="loc"><button id="ngau">Ngẫu nhiên</button><button id="huy">Nhạc của Huy</button><button id="noi-tv">Nối TV</button></div>
+    <ul id="bai" class="ds"></ul>
+    <div id="ngoai">
+      <a id="yt" class="nut" target="_blank" rel="noopener">Tìm trên YouTube</a>
+      <p>Chọn video, bấm Chia sẻ rồi Sao chép đường liên kết. Quay lại đây bấm <b>Dán link</b>.</p>
+    </div>
+  </section>
+
+  <section id="p-cho" aria-label="Hàng chờ" hidden>
+    <ul id="cho" class="ds"></ul>
+    <p id="cho-trong" class="rong"><b>Chưa có bài nào chờ</b>Bấm dấu + cạnh tên bài để xếp hàng. Hết bài này, bài kế tự phát.</p>
+  </section>
+
+  <section id="p-thu" aria-label="Bản thu" hidden>
+    <div id="kho">
+      <ul id="thu" class="ds"></ul>
+      <p id="thu-trong" class="rong"><b>Chưa có bản thu nào</b>Chọn bài rồi bấm nút tròn ở dưới để thu giọng.</p>
+    </div>
+    <div id="ct" hidden>
+      <button id="ve" class="chu">Tất cả bản thu</button>
+      <input id="ct-ten" aria-label="Tên bản thu" maxlength="120">
+      <div class="nghe">
+        <button id="pp" disabled>Nghe lại</button>
+        <input id="pos" type="range" min="0" max="1" step="0.1" value="0" aria-label="Vị trí nghe">
+        <span id="pt">0:00 / 0:00</span>
+      </div>
+      <label class="gat" id="kem-o"><span><b>Phát kèm nhạc</b>Chạy video cùng lúc với giọng bạn</span><input type="checkbox" id="kem" checked></label>
+      <div class="chon" role="radiogroup" aria-label="Lọc ồn"><span>Lọc ồn</span><button data-loc="0" role="radio">Tắt</button><button data-loc="0.5" role="radio">Vừa</button><button data-loc="1" role="radio">Mạnh</button></div>
+      <label class="keo">Giọng hát<output></output><input type="range" id="voice" min="0" max="300" value="120"></label>
+      <label class="keo">Echo<output></output><input type="range" id="echo" min="0" max="100" value="30"></label>
+      <label class="keo">Độ vang<output></output><input type="range" id="verb" min="0" max="100" value="25"></label>
+      <label class="keo" id="sync-o">Khớp nhịp<output></output><input type="range" id="sync" min="-300" max="800" step="10" value="100"></label>
+      <button id="macdinh" class="chu">Về mức ban đầu</button>
+      <div class="xuat">
+        <button id="tao" class="chinh">Tạo file để lưu</button>
+        <button id="gui" class="chinh" hidden>Gửi hoặc lưu file</button>
+        <a id="tai" class="nut" hidden>Tải về máy</a>
+        <button id="xoa" class="chu">Xoá bản thu</button>
+      </div>
+      <p id="ghi-chu" class="nho"></p>
+    </div>
+  </section>
+
+  <section id="p-dat" aria-label="Cài đặt" hidden>
+    <h2 id="h-tv">Hát trên TV</h2>
+    <p class="nho">Trên TV, mở trình duyệt web (Internet) và vào địa chỉ:</p>
+    <p id="tv-dc"></p>
+    <p class="nho">Rồi mở camera điện thoại quét mã trên TV. TV phát nhạc, điện thoại chọn bài và xếp hàng chờ. Lúc nối TV thì không thu giọng.</p>
+    <button id="tv-cu" class="nut" hidden>Nối lại TV lần trước</button>
+    <h2>Màu</h2>
+    <div class="mau"><button data-mau="1" aria-label="Xanh da trời"></button><button data-mau="2" aria-label="Xanh rêu"></button><button data-mau="3" aria-label="Đỏ sân khấu"></button></div>
+    <h2>Ảnh nền</h2>
+    <div class="loc"><button id="anh">Chọn ảnh của bạn</button><button id="bo-anh" hidden>Bỏ ảnh</button><input id="tep" type="file" accept="image/*" hidden></div>
+    <h2>Nghe nhạc bằng</h2>
+    <div class="chon doi" role="radiogroup" aria-label="Nghe nhạc bằng"><button data-loa="0" role="radio">Tai nghe</button><button data-loa="1" role="radio">Loa ngoài</button></div>
+    <p class="nho" id="loa-y"></p>
+    <h2>Cài như một app</h2>
+    <button id="cai" class="nut" hidden>Thêm vào màn hình chính</button>
+    <p class="nho" id="cai-y"></p>
+    <h2>Bản thu nằm ở đâu</h2>
+    <p class="nho">Chỉ nằm trong điện thoại này, không gửi đi đâu. Xoá dữ liệu trình duyệt là mất, nên bản nào quý thì lưu ra file.</p>
+  </section>
+</main>
+
+<nav id="thanh" aria-label="Mục">
+  <button data-p="bai"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>Bài hát</button>
+  <button data-p="cho"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h10M18 11v8M14.500 15h7"/></svg>Hàng chờ<i id="so" hidden></i></button>
+  <button id="rec" aria-label="Thu giọng"><span></span></button>
+  <button data-p="thu"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Bản thu</button>
+  <button data-p="dat"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg>Cài đặt</button>
+</nav>
+
+<dialog id="hoi">
+  <h2>Bạn nghe nhạc bằng gì?</h2>
+  <button data-hoi="0" class="chinh">Tai nghe<small>Giọng thu sạch, chỉnh được echo. File lưu ra chỉ có giọng.</small></button>
+  <button data-hoi="1" class="chinh">Loa ngoài<small>Micro thu luôn tiếng nhạc từ loa. File có cả nhạc nhưng kém rõ hơn.</small></button>
+  <button data-hoi="" class="chu">Để sau</button>
+</dialog>
+<script src="bai.js"></script>
+<script src="noi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

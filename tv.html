@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self'; frame-src https://www.youtube.com; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ung Dung Karaoke</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body class="cho">
+<div id="man"></div>
+<main id="moi">
+  <p id="hieu">Ung Dung Karaoke</p>
+  <div id="qr-o"><canvas id="qr" width="45" height="45"></canvas></div>
+  <div id="loi">
+    <h1>Quét mã để chọn bài</h1>
+    <p>Mở camera điện thoại, đưa vào mã này rồi bấm vào link hiện ra. Nhiều người quét cùng lúc được.</p>
+    <button id="ok">Bấm OK để bật tiếng</button>
+    <button id="doi">Đổi mã khác</button>
+  </div>
+</main>
+<aside id="dai"><p id="d-ten"></p><p id="d-ke"></p></aside>
+<p id="bao" role="status"></p>
+<p id="chan"></p>
+<script src="noi.js"></script>
+<script src="qr.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>
