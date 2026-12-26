@@ -81,6 +81,7 @@ let nhoTim = doc('tim', {}), yt = null, hen = 0; if (!nhoTim || typeof nhoTim !=
 const cauTim = q => { const s = q.trim().replace(/\s+/g, ' ').slice(0, 90); return /karaoke|beat|instrumental/i.test(s) ? s : s + ' karaoke'; };
 const chuThuong = s => new DOMParser().parseFromString(String(s), 'text/html').documentElement.textContent;
 const doDai = s => { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || ''); if (!m) return ''; const h = +m[1] || 0, p = +m[2] || 0, g = String(+m[3] || 0).padStart(2, '0'); return h ? h + ':' + String(p).padStart(2, '0') + ':' + g : p + ':' + g; };
+const CHUA_NOI = 'Phần tìm và lưu của app chưa kết nối. Đóng hẳn app rồi mở lại.';
 async function goiYt(duong, t) {
   const r = await fetch('https://www.googleapis.com/youtube/v3/' + duong + '?' + new URLSearchParams({ ...t, key: coKhoa() }), { credentials: 'omit' });
   const j = await r.json(); if (r.ok) return j;
@@ -99,7 +100,7 @@ async function timYt(q) {
     nhoTim = Object.fromEntries(Object.entries(nhoTim).filter(([, v]) => v && Date.now() - v.n < HAN).sort((a, b) => b[1].n - a[1].n).slice(0, 80)); ghi('tim', nhoTim);
   } catch (e) {
     const l = e && e.loi || '';
-    x.loi = /quota|rateLimit/i.test(l) ? 'Hôm nay đã hết 100 lượt tìm YouTube. Khoảng 15 giờ sẽ có lại, trong lúc chờ dùng bài có sẵn hoặc Dán link.' : /referer|referrer/i.test(l) ? 'Khoá này chưa cho phép trang ' + location.host + '.' : /API key|keyInvalid|API_KEY/i.test(l) ? 'Khoá YouTube không đúng. Kiểm tra lại trong Cài đặt.' : /not been used|disabled|accessNotConfigured/i.test(l) ? 'Chưa bật YouTube Data API v3 cho khoá này.' : 'Không tìm được trên YouTube. Kiểm tra mạng rồi thử lại.';
+    x.loi = l === 'cau' ? CHUA_NOI : /quota|rateLimit/i.test(l) ? 'Hôm nay đã hết 100 lượt tìm YouTube. Khoảng 15 giờ sẽ có lại, trong lúc chờ dùng bài có sẵn hoặc Dán link.' : /referer|referrer/i.test(l) ? 'Khoá này chưa cho phép trang ' + location.host + '.' : /API key|keyInvalid|API_KEY/i.test(l) ? 'Khoá YouTube không đúng. Kiểm tra lại trong Cài đặt.' : /not been used|disabled|accessNotConfigured/i.test(l) ? 'Chưa bật YouTube Data API v3 cho khoá này.' : 'Không tìm được trên YouTube. Kiểm tra mạng rồi thử lại.';
   }
   if (yt === x) ve();
 }
@@ -497,7 +498,7 @@ $('tao').onclick = async () => {
     }
     const f = new File([kq], ten, { type: 'audio/wav' }); file = { f, url: URL.createObjectURL(f) };
     $('tai').href = file.url; $('tai').download = ten; $('tai').hidden = false; $('tao').hidden = true; $('gui').hidden = !(navigator.canShare && navigator.canShare({ files: [f] }));
-  } catch { bao('Không tạo được file. Đóng bớt app khác rồi thử lại.'); $('tao').textContent = nutTao; }
+  } catch (e) { bao(e && e.loi === 'cau' ? CHUA_NOI : laApp ? 'Không lưu được file. Kiểm tra bộ nhớ điện thoại rồi thử lại.' : 'Không tạo được file. Đóng bớt app khác rồi thử lại.'); $('tao').textContent = nutTao; }
   $('tao').disabled = false;
 };
 $('gui').onclick = async () => { if (laApp) return May.bao({ k: 'gui', uri: file.uri }); try { await navigator.share({ files: [file.f] }); } catch (e) { if (e.name !== 'AbortError') bao('Không mở được bảng chia sẻ. Dùng nút Tải về máy.'); } };
