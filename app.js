@@ -46,7 +46,8 @@ const tatCa = () => [...them, ...SO];
 let tv = null;
 const hangCho = () => tv ? (tv.tt ? tv.tt.hang : []) : cho, dangHat = () => tv ? tv.tt && tv.tt.bai : bai;
 function dong(x, nut, chu, viec) {
-  const li = el('li', dangHat() && dangHat().id === x.id ? 'dang' : ''), b = el('button', 'bai');
+  const li = el('li', dangHat() && dangHat().id === x.id ? 'dang' : ''), b = el('button', 'bai'), i = el('img');
+  i.src = 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg'; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.removeAttribute('src'); b.append(i);
   b.append(el('b', '', x.t), el('small', '', x.a || 'Bạn thêm')); b.onclick = () => hat(x);
   li.append(b);
   for (const [n, l, f] of nut) { const p = el('button', 'phu', n); p.setAttribute('aria-label', l + ' ' + x.t); p.onclick = f; li.append(p); }

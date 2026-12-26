@@ -1,6 +1,6 @@
 /* Chỉ giữ file của app để mở được khi mạng yếu. Không đụng tới YouTube. */
-const KHO = 'karaoke-6';
-const FILE = ['./', 'app.css', 'app.js', 'bai.js', 'noi.js', 'tv.html', 'tv.css', 'tv.js', 'qr.js', 'loc.js', 'thu.js', 'manifest.webmanifest', 'anh.jpg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const KHO = 'karaoke-7';
+const FILE = ['./', 'app.css', 'app.js', 'bai.js', 'noi.js', 'tv.html', 'tv.css', 'tv.js', 'qr.js', 'loc.js', 'thu.js', 'manifest.webmanifest', 'nen.jpg', 'dem.jpg', 'chu.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(KHO).then(c => c.addAll(FILE))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('karaoke-') && k !== KHO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
