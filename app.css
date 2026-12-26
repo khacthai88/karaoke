@@ -130,15 +130,18 @@ dialog small{display:block;font-size:14px;font-weight:400;line-height:1.4;margin
   #thanh button[data-p]{width:100%;min-height:64px;font-size:13.5px;border-radius:16px}
   #thanh button[aria-current=page]{background:var(--ban)}
   #rec{order:-1;margin:4px 0 14px}
-  #san{background:linear-gradient(rgba(10,18,56,.35),rgba(10,18,56,.6)),url(dem.jpg) center/cover;grid-area:1/2;display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:24px}
-  #san>*{width:min(100%,calc((100dvh - 150px)*16/9));margin-inline:auto;flex:none}
+  .gon #san{--chua-cho:150px}
+  #san{background:linear-gradient(rgba(10,18,56,.35),rgba(10,18,56,.6)),url(dem.jpg) center/cover;grid-area:1/2;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;padding:20px 24px}
+  #san>*{width:min(100%,calc((100dvh - var(--chua-cho,390px))*16/9));margin-inline:auto;flex:none}
   #man{border-radius:20px;box-shadow:0 0 0 3px rgba(255,223,148,.75),0 0 60px rgba(255,212,110,.28)}
   #trong{padding-left:5%}
   #trong span{font-size:clamp(17px,1.5vw,23px)}
   #bang{padding:16px 4px 0;min-height:64px}
   #ten{font-size:clamp(22px,2vw,32px)}
   #gio{font-size:22px}
-  #nhung,#bao{border-radius:12px;margin-top:12px}
+  #nhung{border-radius:12px;margin-top:12px}
+  #san{position:relative}
+  #bao{position:absolute;top:32px;left:0;right:0;width:fit-content!important;max-width:calc(100% - 96px);border-radius:22px;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   main{grid-area:1/3;box-shadow:-1px 0 0 var(--vien);scrollbar-width:thin;scrollbar-color:var(--ban) transparent}
   section{padding:24px 20px 32px}
   #p-bai .tim{position:sticky;top:0;z-index:1;margin:-24px -20px 0;padding:24px 20px 10px;background:var(--phong)}
@@ -180,3 +183,55 @@ dialog small{display:block;font-size:14px;font-weight:400;line-height:1.4;margin
 .ds .bai img{grid-row:1/3;width:80px;height:45px;object-fit:cover;border-radius:8px;background:var(--ghe);align-self:center}
 .ds .bai img~b{align-self:end}
 .ds .dang img{box-shadow:0 0 0 2px var(--chay)}
+/* Kết quả tìm: mỗi video một dòng có ảnh, thời lượng, tên kênh */
+.ds .kq{flex:1;min-width:0;display:grid;grid-template-columns:112px minmax(0,1fr);gap:2px 12px;align-content:center;justify-items:start;text-align:left;padding:8px 0;font-weight:500}
+.khung{position:relative;grid-row:1/3;width:112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--ghe)}
+.khung img{width:100%;height:100%;object-fit:cover;display:block}
+.dai{position:absolute;right:4px;bottom:4px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.8);font:600 12px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.tua{align-self:end;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kq small{align-self:start;font-size:13px;font-weight:400;color:var(--loi2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds .dang .tua{color:var(--chay)}.ds .dang .khung{box-shadow:0 0 0 2px var(--chay)}
+.ds .muc{padding:18px 0 6px;font-weight:700;color:var(--chay);border:0}
+.ds .dau{display:grid;justify-items:start;padding-bottom:10px}.ds .dau b{font-size:20px}.ds .dau small{color:var(--loi2)}
+.ds li.muc:hover,.ds li.dau:hover{background:none}
+#goi{margin:4px 0 6px;font-size:14px}#goi:empty{display:none}
+#doi-ban,#an-ban{flex:none;min-height:40px;padding:0 14px;font-size:14px;background:var(--ban)}
+#an-ban,#ban{display:none}
+/* Micro */
+#mic-o{display:grid;gap:10px}
+#mics{font:inherit;width:100%;min-width:0;height:44px;border:1px solid var(--vien);border-radius:22px;background:var(--o);color:var(--loi);padding:0 14px}
+#vach{height:12px;border-radius:3px;overflow:hidden;background:var(--o);-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px)}
+#vach-am{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#5fb2ff,var(--chay))}
+#vach-am.to{background:var(--thu)}
+@media (min-width:900px) and (min-height:561px){
+  #an-ban{display:inline-flex}
+  body:not(.gon):not(.tv) #ban{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);width:100%;max-width:1180px;margin-top:14px;background:rgba(20,31,88,.92);border-radius:16px;box-shadow:0 0 0 1px var(--vien)}
+  #ban section{padding:12px 18px 14px;min-width:0}
+  #ban section+section{border-left:1px solid var(--vien)}
+  #ban h2{font-size:16px;margin-bottom:8px}
+  #ban section+section h2{display:inline;margin-right:10px}
+  #ban-y{display:inline;font-size:13px}
+  #ban .gat{min-height:40px}#ban .gat b{font-size:14px}#ban .gat span{font-size:12.5px;line-height:1.35}
+  #ban #mic-o{gap:8px}#ban #mics,#ban #thu-mic{height:38px;min-height:38px;font-size:14px}
+  #ban #chinh{grid-template-columns:1fr 1fr;gap:0 26px;margin-top:6px}
+  #ban .keo{grid-template-columns:78px minmax(0,1fr) 54px;align-items:center;font-size:14px;min-height:34px}
+  #ban .keo input{grid-column:2;grid-row:1;height:32px}
+  #ban .keo output{grid-column:3;grid-row:1;text-align:right}
+  #ban input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px}
+  #ban #macdinh{font-size:14px;min-height:36px}
+}
+@media (min-width:900px) and (max-width:1240px) and (min-height:561px){
+  body:not(.gon):not(.tv) #ban{grid-template-columns:minmax(0,1fr)}
+  #ban section+section{border-left:0;border-top:1px solid var(--vien)}
+  #ban #chinh{grid-template-columns:minmax(0,1fr)}
+}
+/* Nền phía sau danh sách: ảnh Huy phủ xanh */
+main{background:linear-gradient(rgba(10,18,56,.28),rgba(10,18,56,.62)),url(huy.jpg) 42% 30%/cover no-repeat,#2f5fe0;background-blend-mode:normal,luminosity,normal}
+.ds li:hover{background:rgba(44,82,214,.35)}
+main .bai,main .kq,main .nho,main .gat,main .keo,main h2{text-shadow:0 1px 5px rgba(6,11,38,.95),0 0 2px rgba(6,11,38,.8)}
+main .bai small,main .kq small,main .nho,main .gat span{color:#d5e0ff}
+.loc button:not([aria-pressed=true]){background:rgba(32,53,131,.85)}
+@media (min-width:900px) and (min-height:561px){
+  #p-bai .tim{background:none}
+  #p-bai .tim::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(10,18,56,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}

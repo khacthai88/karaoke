@@ -25,6 +25,8 @@
   <div id="bang">
     <p id="ten">Chưa chọn bài</p>
     <p id="gio" role="timer"></p>
+    <button id="doi-ban" hidden>Đổi bản khác</button>
+    <button id="an-ban" aria-expanded="true" aria-controls="ban">Chỉnh tiếng</button>
   </div>
   <div id="dk" hidden>
     <div class="dk-dau"><p id="dk-tt" role="status"></p><button id="ngat" class="chu">Ngắt TV</button></div>
@@ -35,15 +37,20 @@
   </div>
   <p id="nhung" hidden></p>
   <p id="bao" role="status" hidden></p>
+  <div id="ban">
+    <section aria-label="Micro"><h2>Micro</h2><div id="ban-mic"></div></section>
+    <section aria-label="Chỉnh tiếng"><h2>Chỉnh tiếng</h2><p id="ban-y" class="nho"></p><div id="ban-chinh"></div></section>
+  </div>
 </header>
 
 <main>
   <section id="p-bai" aria-label="Bài hát">
     <div class="tim">
-      <input id="q" type="search" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <input id="q" type="search" placeholder="Tên bài, ca sĩ hoặc link" aria-label="Tên bài, ca sĩ hoặc link YouTube" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button id="dan">Dán link</button>
     </div>
     <div class="loc"><button id="ngau">Ngẫu nhiên</button><button id="huy">Nhạc của Huy</button><button id="noi-tv">Nối TV</button></div>
+    <p id="goi" class="nho"></p>
     <ul id="bai" class="ds"></ul>
     <div id="ngoai">
       <a id="yt" class="nut" target="_blank" rel="noopener">Tìm trên YouTube</a>
@@ -72,7 +79,7 @@
       <label class="gat" id="kem-o"><span><b>Phát kèm nhạc</b>Chạy video cùng lúc với giọng bạn</span><input type="checkbox" id="kem" checked></label>
       <div id="ct-chinh"><div id="chinh">
         <label class="keo">Giọng hát<output></output><input type="range" id="voice" min="0" max="300" value="120"></label>
-        <label class="keo" id="nhac-o">Nhạc nền khi nghe lại<output></output><input type="range" id="nhac" min="0" max="100" value="70"></label>
+        <label class="keo" id="nhac-o">Nhạc nền<output></output><input type="range" id="nhac" min="0" max="100" value="70"></label>
         <label class="keo">Echo<output></output><input type="range" id="echo" min="0" max="100" value="30"></label>
         <label class="keo">Độ vang<output></output><input type="range" id="verb" min="0" max="100" value="25"></label>
         <label class="keo" id="sync-o">Khớp nhịp<output></output><input type="range" id="sync" min="-300" max="800" step="10" value="100"></label>
@@ -100,10 +107,18 @@
     <p id="tv-dc"></p>
     <p class="nho">Rồi mở camera điện thoại quét mã trên TV. TV phát nhạc, điện thoại chọn bài và xếp hàng chờ. Lúc nối TV thì không thu giọng.</p>
     <button id="tv-cu" class="nut" hidden>Nối lại TV lần trước</button>
-    <h2>Chỉnh âm thanh</h2>
+    <div id="dat-am">
+    <h2>Micro</h2>
+    <div id="dat-mic"><div id="mic-o">
+      <select id="mics" aria-label="Chọn micro"><option value="">Micro mặc định</option></select>
+      <div id="vach" aria-hidden="true"><i id="vach-am"></i></div>
+      <button id="thu-mic">Thử micro</button>
+      <label class="gat" id="mon-o"><span><b>Nghe giọng mình trong tai nghe</b>Nên dùng tai nghe có dây, tai nghe Bluetooth sẽ nghe trễ</span><input type="checkbox" id="mon"></label>
+    </div></div>
+    <h2>Chỉnh tiếng</h2>
     <p class="nho">Áp dụng cho các bản thu sau. Bản đã thu thì mở ra trong mục Bản thu để chỉnh riêng và nghe thử.</p>
-    <label class="gat" id="mon-o"><span><b>Nghe giọng mình trong tai nghe</b>Bật khi thu. Nên dùng tai nghe có dây, tai nghe Bluetooth sẽ nghe trễ</span><input type="checkbox" id="mon"></label>
     <div id="dat-chinh"></div>
+    </div>
     <h2>Màu</h2>
     <div class="mau"><button data-mau="1" aria-label="Xanh da trời"></button><button data-mau="2" aria-label="Xanh rêu"></button><button data-mau="3" aria-label="Đỏ sân khấu"></button></div>
     <h2>Ảnh nền</h2>
