@@ -70,12 +70,17 @@
         <span id="pt">0:00 / 0:00</span>
       </div>
       <label class="gat" id="kem-o"><span><b>Phát kèm nhạc</b>Chạy video cùng lúc với giọng bạn</span><input type="checkbox" id="kem" checked></label>
-      <div class="chon" role="radiogroup" aria-label="Lọc ồn"><span>Lọc ồn</span><button data-loc="0" role="radio">Tắt</button><button data-loc="0.5" role="radio">Vừa</button><button data-loc="1" role="radio">Mạnh</button></div>
-      <label class="keo">Giọng hát<output></output><input type="range" id="voice" min="0" max="300" value="120"></label>
-      <label class="keo">Echo<output></output><input type="range" id="echo" min="0" max="100" value="30"></label>
-      <label class="keo">Độ vang<output></output><input type="range" id="verb" min="0" max="100" value="25"></label>
-      <label class="keo" id="sync-o">Khớp nhịp<output></output><input type="range" id="sync" min="-300" max="800" step="10" value="100"></label>
-      <button id="macdinh" class="chu">Về mức ban đầu</button>
+      <div id="ct-chinh"><div id="chinh">
+        <label class="keo">Giọng hát<output></output><input type="range" id="voice" min="0" max="300" value="120"></label>
+        <label class="keo" id="nhac-o">Nhạc nền khi nghe lại<output></output><input type="range" id="nhac" min="0" max="100" value="70"></label>
+        <label class="keo">Echo<output></output><input type="range" id="echo" min="0" max="100" value="30"></label>
+        <label class="keo">Độ vang<output></output><input type="range" id="verb" min="0" max="100" value="25"></label>
+        <label class="keo" id="sync-o">Khớp nhịp<output></output><input type="range" id="sync" min="-300" max="800" step="10" value="100"></label>
+        <label class="keo">Lọc ồn<output></output><input type="range" id="loc" min="0" max="100" value="50"></label>
+        <label class="keo">Giảm chói<output></output><input type="range" id="choi" min="0" max="100" value="50"></label>
+        <label class="gat"><span><b>Tự cân độ to giọng</b>Hát nhỏ thì nâng lên, hát to thì hạ xuống</span><input type="checkbox" id="can" checked></label>
+        <button id="macdinh" class="chu">Về mức ban đầu</button>
+      </div></div>
       <div class="xuat">
         <button id="tao" class="chinh">Tạo file để lưu</button>
         <button id="gui" class="chinh" hidden>Gửi hoặc lưu file</button>
@@ -88,10 +93,17 @@
 
   <section id="p-dat" aria-label="Cài đặt" hidden>
     <h2 id="h-tv">Hát trên TV</h2>
-    <p class="nho">Trên TV, mở trình duyệt web (Internet) và vào địa chỉ:</p>
+    <label class="gat"><span><b>Dùng app YouTube trên TV</b>Bấm bài nào thì mở bài đó bằng app YouTube, không cần trình duyệt TV</span><input type="checkbox" id="yt-app"></label>
+    <p class="nho">Nối một lần: mở app YouTube trên TV và trên điện thoại, cùng Wi-Fi. Trên điện thoại bấm biểu tượng truyền màn hình rồi chọn TV. Nếu không thấy TV, vào cài đặt của app YouTube trên TV, chọn Liên kết bằng mã TV, rồi nhập mã đó trong app YouTube trên điện thoại.</p>
+    <h2>Hát trên TV bằng trang karaoke</h2>
+    <p class="nho">Cách này có hàng chờ chung và nhiều người cùng chọn bài. Trên TV, mở trình duyệt web (Internet) và vào địa chỉ:</p>
     <p id="tv-dc"></p>
     <p class="nho">Rồi mở camera điện thoại quét mã trên TV. TV phát nhạc, điện thoại chọn bài và xếp hàng chờ. Lúc nối TV thì không thu giọng.</p>
     <button id="tv-cu" class="nut" hidden>Nối lại TV lần trước</button>
+    <h2>Chỉnh âm thanh</h2>
+    <p class="nho">Áp dụng cho các bản thu sau. Bản đã thu thì mở ra trong mục Bản thu để chỉnh riêng và nghe thử.</p>
+    <label class="gat" id="mon-o"><span><b>Nghe giọng mình trong tai nghe</b>Bật khi thu. Nên dùng tai nghe có dây, tai nghe Bluetooth sẽ nghe trễ</span><input type="checkbox" id="mon"></label>
+    <div id="dat-chinh"></div>
     <h2>Màu</h2>
     <div class="mau"><button data-mau="1" aria-label="Xanh da trời"></button><button data-mau="2" aria-label="Xanh rêu"></button><button data-mau="3" aria-label="Đỏ sân khấu"></button></div>
     <h2>Ảnh nền</h2>

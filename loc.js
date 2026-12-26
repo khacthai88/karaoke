@@ -88,4 +88,4 @@ function doTo(x, sr) {
   return on.length ? 10 * Math.log10(on.reduce((a, b) => a + b) / on.length) : null;
 }
 
-onmessage = e => { const { am, sr, a } = e.data, x = locGiong(am, sr, a, a); postMessage({ x, v: doTo(x, sr) }, [x.buffer]); };
+onmessage = e => { const { am, sr, a, b } = e.data, x = locGiong(am, sr, a, b); postMessage({ x, v: doTo(x, sr) }, [x.buffer]); };

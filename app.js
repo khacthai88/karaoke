@@ -24,7 +24,7 @@ function bao(t, link, lau) {
 function mo(p) {
   for (const k of ['bai', 'cho', 'thu', 'dat']) $('p-' + k).hidden = k !== p;
   for (const b of $$('#thanh [data-p]')) b.dataset.p === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  document.querySelector('main').scrollTop = 0;
+  doiChinh(p); document.querySelector('main').scrollTop = 0;
 }
 for (const b of $$('#thanh [data-p]')) b.onclick = () => { if (b.dataset.p === 'thu' && !$('p-thu').hidden) dongCt(); mo(b.dataset.p); };
 
@@ -79,13 +79,20 @@ napYt();
 const vt = () => { try { return player.getCurrentTime() || 0; } catch { return 0; } };
 function hat(x, tu = 0) {
   if (tv) return tvHat(x);
+  if ($('yt-app').checked) return moYt(x);
   if (dangThu()) return bao('Đang thu. Bấm nút tròn để dừng trước khi đổi bài.');
   if (nghe) dung();
   bai = x; $('ten').textContent = x.t; ve(); phatVideo(x.id, tu);
 }
+/* Mở bằng app YouTube. Khi app đó đang nối với TV thì bài phát trên TV. */
+function moYt(x) { const a = el('a'); a.href = 'https://www.youtube.com/watch?v=' + x.id; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }
+function datYt(v) { $('yt-app').checked = v; document.body.classList.toggle('yt', v); }
+datYt(doc('ytapp', false) === true);
+$('yt-app').onchange = () => { const v = $('yt-app').checked; ghi('ytapp', v); datYt(v); if (v && sanSang && !dangThu()) try { player.pauseVideo(); } catch {} };
 async function phatVideo(id, tu) {
   clearTimeout(henPhat); bao(''); tt = -1; daChay = false;
   henPhat = setTimeout(() => { if (tt !== 1 && tt !== 3) bao('Bấm vào video để phát.', null, true); }, 4500);
+  if (sanSang) amNhac();
   if (sanSang) return player.loadVideoById({ videoId: id, startSeconds: tu });
   if (player) { player.cho = [id, tu]; return; }
   player = { cho: [id, tu] };
@@ -94,9 +101,11 @@ async function phatVideo(id, tu) {
   const p = new YT.Player(o, { width: '100%', height: '100%', videoId: i,
     playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: Math.floor(s), origin: location.origin },
     events: {
-      onReady: () => { const c = player.cho; player = p; sanSang = true; if (c[0] !== i) p.loadVideoById({ videoId: c[0], startSeconds: c[1] }); else p.playVideo(); },
+      onReady: () => { const c = player.cho; player = p; sanSang = true; amNhac(); if (c[0] !== i) p.loadVideoById({ videoId: c[0], startSeconds: c[1] }); else p.playVideo(); },
       onStateChange: e => doiTt(e.data), onError: e => loiVideo(e.data) } });
 }
+/* Nghe lại thì theo thanh Nhạc nền, hát thì mở hết */
+function amNhac() { try { player.setVolume(nghe && nghe.kem ? so('nhac') : 100); } catch {} }
 function loiVideo(ma) {
   clearTimeout(henPhat); if (thu) dungThu();
   bao(ma === 100 ? 'Video này đã bị xoá hoặc để riêng tư.' : 'Video này không cho phát ngoài YouTube. Chọn bản khác nhé.', bai && { chu: 'Mở trên YouTube', url: 'https://www.youtube.com/watch?v=' + bai.id });
@@ -149,7 +158,8 @@ async function batThu() {
     if (!ctx.coThu) { await ctx.audioWorklet.addModule('thu.js'); ctx.coThu = true; }
     const src = ctx.createMediaStreamSource(s), w = new AudioWorkletNode(ctx, 'thu', { numberOfOutputs: 1 }), cam = ctx.createGain();
     cam.gain.value = 0; src.connect(w); w.connect(cam); cam.connect(ctx.destination);
-    const x = { s, src, w, cam, sr: ctx.sampleRate, khoi: [], n: 0, dinh: 0, lech: [], on: !bai, nhac: !!bai, vid: bai ? bai.id : null, ten: bai ? bai.t : 'Hát không nhạc', loa: !!loa };
+    let mon = null; if ($('mon').checked && !loa) { mon = ctx.createGain(); mon.gain.value = 0.8; src.connect(mon); mon.connect(ctx.destination); }
+    const x = { s, src, w, cam, mon, sr: ctx.sampleRate, khoi: [], n: 0, dinh: 0, lech: [], on: !bai, nhac: !!bai, vid: bai ? bai.id : null, ten: bai ? bai.t : 'Hát không nhạc', loa: !!loa };
     w.port.onmessage = e => {
       const d = e.data; let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); x.dinh = m;
       if (thu !== x || !x.on) return;
@@ -176,7 +186,7 @@ function veThu() {
 const giua = a => a.length ? a.slice().sort((p, q) => p - q)[a.length >> 1] : 0;
 async function dungThu(lyDo) {
   const x = thu; if (!x) return; thu = null; ban = true;
-  x.s.getTracks().forEach(t => { t.onended = null; t.stop(); }); x.src.disconnect(); x.w.disconnect(); x.cam.disconnect(); x.w.port.onmessage = null; phien('auto');
+  x.s.getTracks().forEach(t => { t.onended = null; t.stop(); }); x.src.disconnect(); x.w.disconnect(); x.cam.disconnect(); if (x.mon) x.mon.disconnect(); x.w.port.onmessage = null; phien('auto');
   $('rec').removeAttribute('aria-pressed'); $('rec').setAttribute('aria-label', 'Thu giọng'); $('rec').style.removeProperty('--to'); $('gio').textContent = '';
   clearTimeout(henPhat); if (x.nhac && sanSang) try { player.pauseVideo(); } catch {}
   if (x.n < x.sr) { ban = false; return bao('Bản thu ngắn quá nên không lưu.'); }
@@ -214,39 +224,60 @@ async function veThuDs() {
 
 /* ---------- Một bản thu: lọc, nghe lại, xuất file ---------- */
 let ct = null, nghe = null, file = null;
-const KEO = ['voice', 'echo', 'verb', 'sync'], so = id => +$(id).value;
-const GOC = l => l ? { voice: 100, echo: 0, verb: 0, sync: 0, loc: 0 } : { voice: 120, echo: 30, verb: 25, sync: 100, loc: 0.5 };
+const KEO = ['voice', 'nhac', 'echo', 'verb', 'sync', 'loc', 'choi'], so = id => +$(id).value;
+const GOC = l => l ? { voice: 100, nhac: 70, echo: 0, verb: 0, sync: 0, loc: 0, choi: 0, can: true } : { voice: 120, nhac: 70, echo: 30, verb: 25, sync: 100, loc: 50, choi: 50, can: true };
 async function moCt(tin, am) {
+  oDat = false; $('ct-chinh').append($('chinh'));
   dung(); ct = { tin, am: tin.id ? null : am, buf: null, lv: 1, luot: 0 }; $('kho').hidden = true; $('ct').hidden = false; $('ct-ten').value = tin.ten;
-  $('kem-o').hidden = $('sync-o').hidden = tin.loa || !tin.vid; $('kem').checked = !tin.loa && !!tin.vid;
-  $('pos').max = tin.dai; $('pos').value = 0; veKeo(tin.chinh || doc('chinh' + +tin.loa, null) || GOC(tin.loa)); viTri(); document.querySelector('main').scrollTop = 0;
+  anHang(); $('kem').checked = !tin.loa && !!tin.vid;
+  $('pos').max = tin.dai; $('pos').value = 0; veKeo(mucCua(tin)); viTri(); document.querySelector('main').scrollTop = 0;
   $('ghi-chu').textContent = tin.loa ? 'File có cả giọng và nhạc phát ra loa.' : 'File chỉ có giọng hát, vì điện thoại không cho thu nhạc từ video.';
   await locLai(am);
 }
 function dongCt() { dung(); boFile(); ct = null; $('ct').hidden = true; $('kho').hidden = false; veThuDs(); }
 $('ve').onclick = dongCt;
 $('ct-ten').onchange = () => { const t = $('ct-ten').value.trim(); if (t) { ct.tin.ten = t; suaTin(ct.tin); boFile(); } else $('ct-ten').value = ct.tin.ten; };
-function veKeo(c) {
-  for (const k of KEO) { const r = $(k); r.value = c[k] ?? r.defaultValue; mucKeo(r); }
-  ct.loc = c.loc ?? 0.5; mucLoc();
+const mucCua = t => t.chinh || doc('chinh' + +!!t.loa, null) || GOC(t.loa);
+function anHang() { $('kem-o').hidden = $('sync-o').hidden = ct.tin.loa || !ct.tin.vid; $('nhac-o').hidden = $('kem-o').hidden || laIos; }
+/* Cùng một bảng chỉnh, dùng cho bản thu đang mở hoặc cho mức mặc định trong Cài đặt */
+let oDat = false;
+function doiChinh(p) {
+  if (p === 'dat') { dung(); oDat = true; $('dat-chinh').append($('chinh')); $('sync-o').hidden = !!loa; $('nhac-o').hidden = !!loa || laIos; $('mon-o').hidden = !!loa; veKeo(mucCua({ loa })); }
+  else if (oDat) { oDat = false; $('ct-chinh').append($('chinh')); if (ct) { anHang(); veKeo(mucCua(ct.tin)); } }
 }
-const mucLoc = () => { for (const b of $$('[data-loc]')) b.setAttribute('aria-checked', +b.dataset.loc === ct.loc); };
+function veKeo(c) {
+  c = { ...c }; if (c.choi === undefined) c.loc = c.choi = Math.round((c.loc ?? 0.5) * 100);
+  for (const k of KEO) { const r = $(k); r.value = c[k] ?? r.defaultValue; mucKeo(r); }
+  $('can').checked = c.can !== false;
+}
 function mucKeo(r) { r.style.setProperty('--v', (r.value - r.min) / (r.max - r.min) * 100 + '%'); const o = r.parentElement.querySelector('output'); if (o) o.textContent = r.value + (r.id === 'sync' ? ' ms' : '%'); }
-function nhoChinh() { const c = { loc: ct.loc }; for (const k of KEO) c[k] = so(k); ct.tin.chinh = c; ghi('chinh' + +ct.tin.loa, c); suaTin(ct.tin); }
-for (const k of KEO) { $(k).oninput = () => { mucKeo($(k)); boFile(); if (nghe && nghe.dat) nghe.dat(); }; $(k).onchange = () => { nhoChinh(); if (k === 'sync' && nghe && nghe.src) tiengTheoVideo(); }; }
-for (const b of $$('[data-loc]')) b.onclick = () => { if (ct.loc === +b.dataset.loc) return; ct.loc = +b.dataset.loc; mucLoc(); nhoChinh(); dung(); locLai(ct.am); };
-$('macdinh').onclick = () => { const cu = ct.loc; veKeo(GOC(ct.tin.loa)); nhoChinh(); boFile(); if (nghe && nghe.dat) nghe.dat(); if (cu !== ct.loc) { dung(); locLai(ct.am); } };
+function nhoChinh() {
+  const c = { can: $('can').checked }; for (const k of KEO) c[k] = so(k);
+  if (oDat) return ghi('chinh' + +!!loa, c);
+  ct.tin.chinh = c; ghi('chinh' + +ct.tin.loa, c); suaTin(ct.tin);
+}
+const nhanChinh = () => { if (oDat) return; boFile(); if (nghe && nghe.dat) nghe.dat(); if (nghe) amNhac(); };
+for (const k of KEO) {
+  $(k).oninput = () => { mucKeo($(k)); if (k !== 'loc' && k !== 'choi') nhanChinh(); };
+  $(k).onchange = () => { nhoChinh(); if (oDat) return; if (k === 'loc' || k === 'choi') { dung(); locLai(ct.am); } else if (k === 'sync' && nghe && nghe.src && nghe.kem) tiengTheoVideo(); };
+}
+$('can').onchange = () => { nhoChinh(); nhanChinh(); };
+$('macdinh').onclick = () => {
+  const cu = so('loc') + '/' + so('choi'); veKeo(GOC(oDat ? loa : ct.tin.loa)); nhoChinh(); nhanChinh();
+  if (!oDat && cu !== so('loc') + '/' + so('choi')) { dung(); locLai(ct.am); }
+};
+$('mon').checked = doc('mon', false) === true; $('mon').onchange = () => ghi('mon', $('mon').checked);
 async function locLai(am) {
   const c = ct, luot = ++c.luot; boFile(); c.buf = null; $('pp').disabled = $('tao').disabled = true; $('pp').textContent = 'Đang xử lý';
   try {
     if (!am) am = await lam('readonly', (T, A, ra) => { A.get(c.tin.id).onsuccess = e => ra(e.target.result); });
-    const vao = new Int16Array(am.buffer || am).slice(), a = c.loc;
+    const vao = new Int16Array(am.buffer || am).slice(), m = mucCua(c.tin), a = (m.choi === undefined ? (m.loc ?? 0.5) * 100 : m.loc) / 100, b = m.choi === undefined ? a : m.choi / 100;
     const r = await new Promise((ok, no) => {
       const w = new Worker('loc.js'), het = f => v => { w.terminate(); f(v); };
-      w.onmessage = het(e => ok(e.data)); w.onerror = het(no); w.postMessage({ am: vao, sr: c.tin.sr, a }, [vao.buffer]);
+      w.onmessage = het(e => ok(e.data)); w.onerror = het(no); w.postMessage({ am: vao, sr: c.tin.sr, a, b }, [vao.buffer]);
     });
     if (ct !== c || c.luot !== luot) return;
-    mayTieng(); const b = ctx.createBuffer(1, r.x.length, c.tin.sr); b.copyToChannel(r.x, 0); c.buf = b;
+    mayTieng(); const d = ctx.createBuffer(1, r.x.length, c.tin.sr); d.copyToChannel(r.x, 0); c.buf = d;
     c.lv = r.v == null ? 1 : Math.pow(10, Math.min(18, Math.max(-12, -22 - r.v)) / 20);
     $('pp').disabled = $('tao').disabled = false; $('pp').textContent = 'Nghe lại';
   } catch { if (ct === c && c.luot === luot) { $('pp').textContent = 'Lỗi'; bao('Không mở được bản thu này. Thử đóng bớt app khác rồi mở lại.'); } }
@@ -254,10 +285,10 @@ async function locLai(am) {
 function vangDem(c) { const n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); return b; }
 function chuoi(c, src, ra) {
   const l = ct.tin.loa, vao = c.createGain(), hp = c.createBiquadFilter(), nen = c.createDynamicsCompressor(), g = c.createGain(), dl = c.createDelay(1), fb = c.createGain(), eg = c.createGain(), cv = c.createConvolver(), vg = c.createGain();
-  vao.gain.value = ct.lv; hp.type = 'highpass'; hp.frequency.value = l ? 40 : 90; nen.threshold.value = -22; nen.ratio.value = l ? 1.5 : 3; dl.delayTime.value = 0.26; fb.gain.value = 0.35; cv.buffer = vangDem(c);
+  hp.type = 'highpass'; hp.frequency.value = l ? 40 : 90; nen.threshold.value = -22; nen.ratio.value = l ? 1.5 : 3; dl.delayTime.value = 0.26; fb.gain.value = 0.35; cv.buffer = vangDem(c);
   src.connect(vao); vao.connect(hp); hp.connect(nen); nen.connect(g); g.connect(ra); g.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(eg); eg.connect(ra); g.connect(cv); cv.connect(vg); vg.connect(ra);
   if (c !== ctx && !so('verb')) g.disconnect(cv);
-  const dat = () => { g.gain.value = so('voice') / 100; eg.gain.value = so('echo') / 100 * 0.8; vg.gain.value = so('verb') / 100; };
+  const dat = () => { vao.gain.value = $('can').checked ? ct.lv : 1; g.gain.value = so('voice') / 100; eg.gain.value = so('echo') / 100 * 0.8; vg.gain.value = so('verb') / 100; };
   dat(); return dat;
 }
 function ngatTieng() { if (nghe && nghe.src) { try { nghe.src.stop(); } catch {} nghe.ra.disconnect(); nghe.src = null; } }
@@ -374,7 +405,7 @@ addEventListener('hashchange', tvTuLink);
 function datMau(m) { document.documentElement.dataset.mau = m; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--phong').trim(); for (const b of $$('.mau button')) b.setAttribute('aria-pressed', b.dataset.mau === m); }
 for (const b of $$('.mau button')) b.onclick = () => { ghi('mau', b.dataset.mau); datMau(b.dataset.mau); };
 function datLoa(v) { loa = v; if (v !== null) ghi('loa', v); for (const b of $$('[data-loa]')) b.setAttribute('aria-checked', v !== null && (b.dataset.loa === '1') === v); $('loa-y').textContent = v ? 'Micro thu cả giọng lẫn nhạc từ loa. Nên mở loa vừa phải, hát gần máy.' : 'Giọng thu sạch, nghe lại kèm video được. Nên dùng tai nghe có dây, tai nghe Bluetooth hay bị trễ tiếng.'; }
-for (const b of $$('[data-loa]')) b.onclick = () => datLoa(b.dataset.loa === '1');
+for (const b of $$('[data-loa]')) b.onclick = () => { datLoa(b.dataset.loa === '1'); doiChinh('dat'); };
 function datAnh(d) { const ok = typeof d === 'string' && d.startsWith('data:image/jpeg;base64,'); $('trong').classList.toggle('anh', ok); $('trong').style.backgroundImage = ok ? `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("${d}")` : ''; $('bo-anh').hidden = !ok; }
 $('anh').onclick = () => $('tep').click(); $('bo-anh').onclick = () => { localStorage.removeItem('anh'); datAnh(null); };
 $('tep').onchange = async () => {
