@@ -31,8 +31,9 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- Chuyển mục ---------- */
-/* Trên điện thoại, vào Cài đặt lúc không phát nhạc thì cất khung video cho rộng chỗ */
-function anSan() { document.body.classList.toggle('an', !$('p-dat').hidden && tt !== 1 && tt !== 3 && !dangThu()); }
+/* Trên điện thoại, vào Cài đặt hoặc đang gõ tìm bài lúc không phát nhạc thì cất khung video cho rộng chỗ */
+let dangGo = false;
+function anSan() { document.body.classList.toggle('an', (!$('p-dat').hidden || dangGo && !$('p-bai').hidden) && tt !== 1 && tt !== 3 && !dangThu()); }
 function mo(p) {
   for (const k of ['bai', 'cho', 'thu', 'dat']) $('p-' + k).hidden = k !== p;
   for (const b of $$('#thanh [data-p]')) b.dataset.p === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
@@ -106,10 +107,10 @@ async function timYt(q) {
 }
 function henTim() {
   clearTimeout(hen); const q = $('q').value.trim(), tu = fold(q).split(' ').filter(Boolean);
-  if (!coKhoa() || q.length < 3) return;
+  if (!coKhoa() || q.length < (laApp ? 2 : 3)) return;
   const f = fold(cauTim(q)); if (nhoTim[f] && Date.now() - nhoTim[f].n < HAN) return void timYt(q);
   if (!laApp && SO.some(x => tu.every(w => x.f.includes(w)))) return;
-  hen = setTimeout(() => { if (!xemBan && $('q').value.trim() === q) timYt(q); }, laApp ? 500 : 900);
+  hen = setTimeout(() => { if (!xemBan && $('q').value.trim() === q) timYt(q); }, laApp ? 400 : 900);
 }
 const cauNay = () => xemBan ? xemBan.t + ' ' + (xemBan.a || '') : $('q').value;
 function dongYt(x) {
@@ -134,7 +135,7 @@ function ve() {
   $('yt').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent((ten || (chiHuy ? 'Hà An Huy' : '')) + ' karaoke');
   $('yt').textContent = ten ? 'Tìm "' + (ten.length > 24 ? ten.slice(0, 24) + '…' : ten) + '" trên YouTube' : 'Tìm bài khác trên YouTube';
   if (xemBan) {
-    const x = xemBan, li = el('li', 'dau'), b = el('button', 'chu', 'Về sổ bài hát'); b.onclick = () => { xemBan = null; ve(); }; li.append(b, el('b', '', x.t), el('small', '', x.a));
+    const x = xemBan, li = el('li', 'dau'), b = el('button', 'chu', 'Về sổ bài hát'); b.onclick = () => { xemBan = null; ve(); henTim(); }; li.append(b, el('b', '', x.t), el('small', '', x.a));
     $('goi').textContent = 'Chọn một bản để hát. Lần sau bấm tên bài là hát luôn bản này.';
     nutYt(x.t + ' ' + (x.a || '')); return $('bai').replaceChildren(li, ...x.v.map(v => dongBan(x, v)), ...dongYt(x));
   }
@@ -143,11 +144,14 @@ function ve() {
   const hien = ds.map(x => dong(x, [
     ...(them.includes(x) ? [['×', 'Xoá khỏi sổ', () => { them = them.filter(y => y !== x); ghi('them', them); ve(); }]] : []),
     ['+', 'Thêm vào hàng chờ', () => xepCho(x)]]));
-  const cac = q.length > 1 ? ds.filter(x => x.v).slice(0, 6).flatMap(x => x.v.map(v => dongBan(x, v))).slice(0, 24) : [];
+  const cac = !laApp && q.length > 1 ? ds.filter(x => x.v).slice(0, 6).flatMap(x => x.v.map(v => dongBan(x, v))).slice(0, 24) : [];
+  if (!q && !chiHuy) { hien.splice(them.length + SO_HUY, 0, el('li', 'muc', 'Bài khác')); hien.splice(them.length, 0, el('li', 'muc', 'Hà An Huy hát, góp giọng, sáng tác')); if (them.length) hien.unshift(el('li', 'muc', 'Bài bạn thêm')); }
   nutYt(q);
   if (cac.length) hien.push(el('li', 'muc', 'Các bản karaoke'), ...cac);
-  const tuYt = dongYt(null); hien.push(...tuYt);
-  $('goi').textContent = q && !ds.length ? (tuYt.length ? '' : coKhoa() ? 'Kho chưa có bài này.' : 'Kho chưa có bài này. Bấm nút dưới để tìm trên YouTube.') : q || chiHuy ? '' : 'Có sẵn ' + SO.length + ' bài. Gõ tới đâu hiện tới đó, không cần dấu.';
+  let tuYt = dongYt(null); if (laApp && !tuYt.length && q.length > 1) tuYt = [el('li', 'muc', 'Đang tìm trên YouTube…')];
+  /* Trong app: vài bài khớp nhất, rồi tới YouTube ngay, bài còn lại của kho xuống dưới */
+  if (laApp && tuYt.length) { const sau = hien.splice(3); hien.push(...tuYt); if (sau.length) hien.push(el('li', 'muc', 'Bài khác có sẵn'), ...sau); } else hien.push(...tuYt);
+  $('goi').textContent = q && !ds.length ? (tuYt.length ? '' : coKhoa() ? 'Kho chưa có bài này.' : 'Kho chưa có bài này. Bấm nút dưới để tìm trên YouTube.') : q || chiHuy ? '' : 'Có sẵn ' + SO.length + ' bài, nhạc của Huy ở đầu. ' + (laApp ? 'Bài khác thì gõ tên để tìm trên YouTube, hoặc dán link.' : 'Gõ tới đâu hiện tới đó, bài chưa có thì dán link YouTube.');
   $('bai').replaceChildren(...hien);
 }
 function veCho() {
@@ -158,7 +162,7 @@ function veCho() {
   }));
   $('cho-trong').hidden = ds.length > 0; $('so').hidden = !ds.length; $('so').textContent = ds.length;
 }
-$('q').oninput = () => { const id = tuLink($('q').value); xemBan = null; if (id) { $('q').value = ''; hatLink(id); } ve(); henTim(); };
+$('q').oninput = () => { const id = tuLink($('q').value); xemBan = null; dangGo = !id && !!$('q').value.trim(); anSan(); if (id) { $('q').value = ''; hatLink(id); } ve(); henTim(); };
 $('q').onkeydown = e => { if (e.key === 'Enter') { if (coKhoa() && $('q').value.trim()) timYt($('q').value); $('q').blur(); } };
 $('huy').onclick = () => { chiHuy = !chiHuy; xemBan = null; ve(); };
 $('doi-ban').onclick = () => { xemBan = bai && cuaBan(bai.id); if (!xemBan) return; $('q').value = ''; mo('bai'); ve(); };
@@ -182,7 +186,7 @@ function hat(x, tu = 0) {
   if ($('yt-app').checked) return moYt(x);
   if (dangThu()) return bao('Đang thu. Bấm nút tròn để dừng trước khi đổi bài.');
   if (nghe) dung();
-  bai = goc(x); $('ten').textContent = x.t; ve(); phatVideo(x.id, tu);
+  dangGo = false; anSan(); bai = goc(x); $('ten').textContent = x.t; ve(); phatVideo(x.id, tu);
 }
 /* Mở bằng app YouTube. Khi app đó đang nối với TV thì bài phát trên TV. */
 function moYt(x) { const a = el('a'); a.href = 'https://www.youtube.com/watch?v=' + x.id; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }
@@ -568,17 +572,8 @@ function tvTuLink() { const m = location.hash.match(/^#tv=([\w-]{22})$/); if (!m
 addEventListener('hashchange', tvTuLink);
 
 /* ---------- Cài đặt ---------- */
-function datMau(m) { document.documentElement.dataset.mau = m; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--phong').trim(); for (const b of $$('.mau button')) b.setAttribute('aria-pressed', b.dataset.mau === m); }
-for (const b of $$('.mau button')) b.onclick = () => { ghi('mau', b.dataset.mau); datMau(b.dataset.mau); };
 function datLoa(v) { loa = v; if (v !== null) ghi('loa', v); for (const b of $$('[data-loa]')) b.setAttribute('aria-checked', v !== null && (b.dataset.loa === '1') === v); $('loa-y').textContent = v ? 'Micro thu cả giọng lẫn nhạc từ loa. Nên mở loa vừa phải, hát gần máy.' : 'Giọng thu sạch, nghe lại kèm video được. Nên dùng tai nghe có dây, tai nghe Bluetooth hay bị trễ tiếng.'; }
 for (const b of $$('[data-loa]')) b.onclick = () => { datLoa(b.dataset.loa === '1'); doiChinh(); for (const x of [thu, tho]) if (x) noiMon(x); };
-function datAnh(d) { const ok = typeof d === 'string' && d.startsWith('data:image/jpeg;base64,'); $('trong').classList.toggle('anh', ok); $('trong').style.backgroundImage = ok ? `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("${d}")` : ''; $('bo-anh').hidden = !ok; }
-$('anh').onclick = () => $('tep').click(); $('bo-anh').onclick = () => { localStorage.removeItem('anh'); datAnh(null); };
-$('tep').onchange = async () => {
-  const f = $('tep').files[0]; $('tep').value = ''; if (!f) return; const url = URL.createObjectURL(f);
-  try { const i = new Image(); i.src = url; await i.decode(); const k = Math.min(1, 1000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = i.naturalWidth * k; c.height = i.naturalHeight * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', 0.82); ghi('anh', d); datAnh(d); bao('Đã đổi ảnh nền. Ảnh hiện khi chưa mở video.'); } catch { bao('Không mở được ảnh này.'); }
-  URL.revokeObjectURL(url);
-};
 let moiCai = null; const daCai = laApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, laIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* Trình duyệt nhúng trong Threads, Messenger, Zalo… hay chặn micro và dễ mất bản thu */
 const nhung = !daCai && (/FBAN|FBAV|FB_IAB|Instagram|Barcelona|Zalo|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent) || (laIos && !/Safari\//.test(navigator.userAgent)));
@@ -588,7 +583,9 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); moiCai = e; $
 addEventListener('appinstalled', () => { $('cai').hidden = true; $('cai-y').textContent = 'Đã cài rồi.'; });
 $('cai').onclick = () => { if (moiCai) { moiCai.prompt(); moiCai = null; $('cai').hidden = true; } };
 
-datMau(['1', '2', '3'].includes(doc('mau', '1')) ? doc('mau', '1') : '1'); datLoa(typeof loa === 'boolean' ? loa : null); datAnh(doc('anh', null)); ve(); veCho(); veThuDs(); mo('bai');
+/* App chỉ có một màu xanh; dọn lựa chọn màu và ảnh nền của bản cũ */
+for (const k of ['mau', 'anh']) try { localStorage.removeItem(k); } catch {}
+datLoa(typeof loa === 'boolean' ? loa : null); ve(); veCho(); veThuDs(); mo('bai');
 { const q = new URLSearchParams(location.search), id = tuLink([q.get('url'), q.get('text'), q.get('title')].filter(Boolean).join(' ')); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   const c = doc('tv', null); veTvCu(); if (!tvTuLink() && !id && c && Noi.laMa(c.ma) && Date.now() - c.tuNoi < 6 * 3600e3) noiTv(c.ma);
   if (id) hatLink(id); }
@@ -606,7 +603,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 {
   const SO_ANH = 10, vong = $('vong'), o = []; let i = 0, ban = false;
   setInterval(async () => {
-    if (ban || document.hidden || !$('trong').offsetWidth || bai || tv || $('trong').classList.contains('anh')) return;
+    if (ban || document.hidden || !$('trong').offsetWidth || bai || tv) return;
     const k = (i + 1) % (SO_ANH + 1); ban = true;
     try {
       if (k && !o[k]) { const a = new Image(); a.alt = ''; a.src = 'h' + k + '.jpg'; await a.decode(); vong.append(a); a.offsetWidth; o[k] = a; }

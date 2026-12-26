@@ -11,7 +11,7 @@ const May = (() => {
     cong.postMessage('{"k":"san-sang"}'); xong();
   });
   const bao = t => { if (cong) cong.postMessage(JSON.stringify(t)); };
-  const goi = async t => { if (!cong) await Promise.race([san, new Promise((ok, no) => setTimeout(() => no({ loi: 'cau' }), 10000))]); const i = ++so; return new Promise(ok => { cho.set(i, ok); cong.postMessage(JSON.stringify({ ...t, i })); }); };
+  const goi = async t => { if (!cong) await Promise.race([san, new Promise((ok, no) => setTimeout(() => no({ loi: 'cau' }), 10000))]); const i = ++so; return new Promise(ok => { cho.set(i, ok); if (t.k === 'tai') setTimeout(() => { if (cho.delete(i)) ok({ ma: 0 }); }, 25000); cong.postMessage(JSON.stringify({ ...t, i })); }); };
   const chu = n => n ? n.simpleText || (n.runs || []).map(r => r.text || '').join('') : '';
   function* video(n) { if (Array.isArray(n)) for (const v of n) yield* video(v); else if (n && typeof n === 'object') { if (n.videoRenderer) yield n.videoRenderer; for (const v of Object.values(n)) yield* video(v); } }
   function docTim(s) {

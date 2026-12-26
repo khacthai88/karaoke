@@ -4,8 +4,6 @@
   --san:linear-gradient(100deg,#101d5c,#1a3a8c);--da:#ffdf94;--chua:#e4eeff;
   --loi:#f7f9ff;--loi2:#bccbf2;--chay:#ffd873;--tren:#1b1545;--vien:rgba(170,195,255,.17);--thu:#ff4d5e;
   --em:cubic-bezier(.23,1,.32,1);--day:env(safe-area-inset-bottom);--dau:env(safe-area-inset-top)}
-:root[data-mau="2"]{--phong:#0c2413;--ghe:#143a1f;--ban:#1f552d;--nut:#2a6a39;--o:#06160b;--den:rgba(120,210,70,.36);--san:#143a1f;--da:#ffb03a;--chua:#f8ffee;--loi:#f8ffee;--loi2:#d2ebc2;--chay:#ffb03a;--tren:#2c1a00;--vien:rgba(215,255,190,.16)}
-:root[data-mau="3"]{--phong:#2b0511;--ghe:#480b1f;--ban:#6a1330;--nut:#7d1a3b;--o:#1c030b;--den:rgba(255,45,72,.5);--san:#480b1f;--da:#ffcb45;--chua:#fff6ec;--loi:#fff6ec;--loi2:#ffd3cd;--chay:#ffcb45;--tren:#3a0a12;--vien:rgba(255,205,190,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -26,7 +24,6 @@ button:disabled{opacity:.5}
 #trong{display:grid;align-content:center;justify-items:center;padding:0 50% 6% 3%;gap:2px;background:url(nen.jpg) center/cover no-repeat #101d5c}
 #trong img{width:100%;max-width:560px;height:auto;display:block}
 #trong span{font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 8px #060b26,0 0 3px #060b26}
-#trong.anh{background-size:cover!important;background-position:center 25%!important}
 #bang{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:48px}
 #ten{flex:1;min-width:0;font-weight:700;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,var(--da) var(--p,0%),var(--chua) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
 #gio{font-variant-numeric:tabular-nums;font-weight:700;color:var(--loi)}
@@ -91,10 +88,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 
 #p-dat h2{font-size:17px;margin:22px 0 8px}
 #p-dat h2:first-child{margin-top:0}
-.mau{display:flex;gap:14px}
-.mau button{width:56px;height:56px;border-radius:50%;padding:0;border:3px solid transparent;background-clip:padding-box}
-.mau [data-mau="1"]{background-color:#2447b8}.mau [data-mau="2"]{background-color:#37814a}.mau [data-mau="3"]{background-color:#b81f45}
-.mau button[aria-pressed=true]{border-color:var(--phong);box-shadow:0 0 0 3px var(--chay)}
 #p-dat .nho{margin-top:8px}
 
 /* Thanh dưới */
@@ -239,7 +232,6 @@ main .bai small,main .kq small,main .nho,main .gat span{color:#d5e0ff}
 #trong{position:relative}
 #trong>*:not(#canh){position:relative}
 #canh{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);pointer-events:none}
-#trong.anh #canh{display:none}
 #vong{position:absolute;left:51.562%;top:11.111%;width:39.375%;aspect-ratio:1;border-radius:50%;overflow:hidden}
 #vong img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 #vong img.hien{opacity:1}
