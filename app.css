@@ -235,3 +235,11 @@ main .bai small,main .kq small,main .nho,main .gat span{color:#d5e0ff}
   #p-bai .tim{background:none}
   #p-bai .tim::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(10,18,56,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
+/* Khung chờ: các ảnh lần lượt hiện trong mặt trăng, khớp vị trí vòng tròn của nen.jpg */
+#trong{position:relative}
+#trong>*:not(#canh){position:relative}
+#canh{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);pointer-events:none}
+#trong.anh #canh{display:none}
+#vong{position:absolute;left:51.562%;top:11.111%;width:39.375%;aspect-ratio:1;border-radius:50%;overflow:hidden}
+#vong img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+#vong img.hien{opacity:1}

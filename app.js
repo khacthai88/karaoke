@@ -522,3 +522,16 @@ datMau(['1', '2', '3'].includes(doc('mau', '1')) ? doc('mau', '1') : '1'); datLo
   const c = doc('tv', null); veTvCu(); if (!tvTuLink() && !id && c && Noi.laMa(c.ma) && Date.now() - c.tuNoi < 6 * 3600e3) noiTv(c.ma);
   if (id) hatLink(id); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Ảnh chạy trong khung lúc chưa chọn bài, mỗi ảnh 5 giây ---------- */
+{
+  const SO_ANH = 10, vong = $('vong'), o = []; let i = 0, ban = false;
+  setInterval(async () => {
+    if (ban || document.hidden || !$('trong').offsetWidth || bai || tv || $('trong').classList.contains('anh')) return;
+    const k = (i + 1) % (SO_ANH + 1); ban = true;
+    try {
+      if (k && !o[k]) { const a = new Image(); a.alt = ''; a.src = 'h' + k + '.jpg'; await a.decode(); vong.append(a); a.offsetWidth; o[k] = a; }
+      i = k; o.forEach((a, n) => a && a.classList.toggle('hien', n === k));
+    } catch { i = k; } finally { ban = false; }
+  }, 5000);
+}
