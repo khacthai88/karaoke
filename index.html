@@ -44,12 +44,19 @@
 </header>
 
 <main>
+  <section id="p-hat" aria-label="Đang thu" hidden>
+    <p id="hat-gio" role="timer"></p>
+    <div id="hat-vach" aria-hidden="true"><i></i></div>
+    <p class="nho">Hát xong bấm nút đỏ để dừng. Hết bài app tự dừng và lưu.</p>
+    <button id="hat-lai">Hát lại từ đầu</button>
+  </section>
+
   <section id="p-bai" aria-label="Bài hát">
     <div class="tim">
       <input id="q" type="search" placeholder="Tên bài, ca sĩ hoặc link" aria-label="Tên bài, ca sĩ hoặc link YouTube" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button id="dan">Dán link</button>
     </div>
-    <div class="loc"><button id="ngau">Ngẫu nhiên</button><button id="huy">Nhạc của Huy</button><button id="noi-tv">Nối TV</button></div>
+    <div class="loc"><button id="ngau">Ngẫu nhiên</button><button id="huy">Nhạc của Huy</button><button id="noi-tv" hidden>Nối TV</button></div>
     <p id="goi" class="nho"></p>
     <ul id="bai" class="ds"></ul>
     <div id="ngoai">
@@ -77,6 +84,12 @@
         <input id="pos" type="range" min="0" max="1" step="0.1" value="0" aria-label="Vị trí nghe">
         <span id="pt">0:00 / 0:00</span>
       </div>
+      <div class="xuat">
+        <button id="tao" class="chinh">Tạo file để lưu</button>
+        <button id="gui" class="chinh" hidden>Gửi hoặc lưu file</button>
+        <a id="tai" class="nut" hidden>Tải về máy</a>
+      </div>
+      <p id="ghi-chu" class="nho"></p>
       <label class="gat" id="kem-o"><span><b>Phát kèm nhạc</b>Chạy video cùng lúc với giọng bạn</span><input type="checkbox" id="kem" checked></label>
       <div id="ct-chinh"><div id="chinh">
         <label class="keo">Giọng hát<output></output><input type="range" id="voice" min="0" max="300" value="120"></label>
@@ -89,29 +102,14 @@
         <label class="gat"><span><b>Tự cân độ to giọng</b>Hát nhỏ thì nâng lên, hát to thì hạ xuống</span><input type="checkbox" id="can" checked></label>
         <button id="macdinh" class="chu">Về mức ban đầu</button>
       </div></div>
-      <div class="xuat">
-        <button id="tao" class="chinh">Tạo file để lưu</button>
-        <button id="gui" class="chinh" hidden>Gửi hoặc lưu file</button>
-        <a id="tai" class="nut" hidden>Tải về máy</a>
-        <button id="xoa" class="chu">Xoá bản thu</button>
-      </div>
-      <p id="ghi-chu" class="nho"></p>
+      <button id="xoa" class="chu">Xoá bản thu</button>
     </div>
   </section>
 
   <section id="p-dat" aria-label="Cài đặt" hidden>
-    <h2>Tìm trực tiếp trên YouTube</h2>
-    <p class="nho">Dán khoá YouTube Data API của bạn vào đây để tìm mọi bài ngay trong app. Khoá chỉ lưu trên máy này.</p>
-    <input id="khoa" type="password" autocomplete="off" spellcheck="false" placeholder="Khoá YouTube Data API" aria-label="Khoá YouTube Data API">
-    <p id="khoa-y" class="nho" role="status"></p>
-    <h2 id="h-tv">Hát trên TV</h2>
-    <label class="gat"><span><b>Dùng app YouTube trên TV</b>Bấm bài nào thì mở bài đó bằng app YouTube, không cần trình duyệt TV</span><input type="checkbox" id="yt-app"></label>
-    <p class="nho">Nối một lần: mở app YouTube trên TV và trên điện thoại, cùng Wi-Fi. Trên điện thoại bấm biểu tượng truyền màn hình rồi chọn TV. Nếu không thấy TV, vào cài đặt của app YouTube trên TV, chọn Liên kết bằng mã TV, rồi nhập mã đó trong app YouTube trên điện thoại.</p>
-    <h2>Hát trên TV bằng trang karaoke</h2>
-    <p class="nho">Cách này có hàng chờ chung và nhiều người cùng chọn bài. Trên TV, mở trình duyệt web (Internet) và vào địa chỉ:</p>
-    <p id="tv-dc"></p>
-    <p class="nho">Rồi mở camera điện thoại quét mã trên TV. TV phát nhạc, điện thoại chọn bài và xếp hàng chờ. Lúc nối TV thì không thu giọng.</p>
-    <button id="tv-cu" class="nut" hidden>Nối lại TV lần trước</button>
+    <h2>Nghe nhạc bằng</h2>
+    <div class="chon doi" role="radiogroup" aria-label="Nghe nhạc bằng"><button data-loa="0" role="radio">Tai nghe</button><button data-loa="1" role="radio">Loa ngoài</button></div>
+    <p class="nho" id="loa-y"></p>
     <div id="dat-am">
     <h2>Micro</h2>
     <div id="dat-mic"><div id="mic-o">
@@ -128,11 +126,24 @@
     <div class="mau"><button data-mau="1" aria-label="Xanh da trời"></button><button data-mau="2" aria-label="Xanh rêu"></button><button data-mau="3" aria-label="Đỏ sân khấu"></button></div>
     <h2>Ảnh nền</h2>
     <div class="loc"><button id="anh">Chọn ảnh của bạn</button><button id="bo-anh" hidden>Bỏ ảnh</button><input id="tep" type="file" accept="image/*" hidden></div>
-    <h2>Nghe nhạc bằng</h2>
-    <div class="chon doi" role="radiogroup" aria-label="Nghe nhạc bằng"><button data-loa="0" role="radio">Tai nghe</button><button data-loa="1" role="radio">Loa ngoài</button></div>
-    <p class="nho" id="loa-y"></p>
     <div id="phim-o"><h2>Phím tắt</h2>
     <p class="nho">Phím cách để phát hoặc dừng, phím R để thu hoặc dừng thu.</p></div>
+    <h2>Hát trên TV</h2>
+    <p class="nho">Mở app YouTube trên TV, tìm tên bài kèm chữ karaoke rồi hát theo. Muốn thu giọng thì hát trên điện thoại hoặc máy tính.</p>
+    <div hidden>
+    <h2>Tìm trực tiếp trên YouTube</h2>
+    <p class="nho">Dán khoá YouTube Data API của bạn vào đây để tìm mọi bài ngay trong app. Khoá chỉ lưu trên máy này.</p>
+    <input id="khoa" type="password" autocomplete="off" spellcheck="false" placeholder="Khoá YouTube Data API" aria-label="Khoá YouTube Data API">
+    <p id="khoa-y" class="nho" role="status"></p>
+    <h2 id="h-tv">Hát trên TV</h2>
+    <label class="gat"><span><b>Dùng app YouTube trên TV</b>Bấm bài nào thì mở bài đó bằng app YouTube, không cần trình duyệt TV</span><input type="checkbox" id="yt-app"></label>
+    <p class="nho">Nối một lần: mở app YouTube trên TV và trên điện thoại, cùng Wi-Fi. Trên điện thoại bấm biểu tượng truyền màn hình rồi chọn TV. Nếu không thấy TV, vào cài đặt của app YouTube trên TV, chọn Liên kết bằng mã TV, rồi nhập mã đó trong app YouTube trên điện thoại.</p>
+    <h2>Hát trên TV bằng trang karaoke</h2>
+    <p class="nho">Cách này có hàng chờ chung và nhiều người cùng chọn bài. Trên TV, mở trình duyệt web (Internet) và vào địa chỉ:</p>
+    <p id="tv-dc"></p>
+    <p class="nho">Rồi mở camera điện thoại quét mã trên TV. TV phát nhạc, điện thoại chọn bài và xếp hàng chờ. Lúc nối TV thì không thu giọng.</p>
+    <button id="tv-cu" class="nut" hidden>Nối lại TV lần trước</button>
+    </div>
     <h2>Cài như một app</h2>
     <button id="cai" class="nut" hidden>Thêm vào màn hình chính</button>
     <p class="nho" id="cai-y"></p>

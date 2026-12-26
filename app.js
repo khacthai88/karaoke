@@ -31,10 +31,12 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- Chuyển mục ---------- */
+/* Trên điện thoại, vào Cài đặt lúc không phát nhạc thì cất khung video cho rộng chỗ */
+function anSan() { document.body.classList.toggle('an', !$('p-dat').hidden && tt !== 1 && tt !== 3 && !dangThu()); }
 function mo(p) {
   for (const k of ['bai', 'cho', 'thu', 'dat']) $('p-' + k).hidden = k !== p;
   for (const b of $$('#thanh [data-p]')) b.dataset.p === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  doiChinh(p); document.querySelector('main').scrollTop = 0;
+  doiChinh(p); anSan(); document.querySelector('main').scrollTop = 0;
 }
 for (const b of $$('#thanh [data-p]')) b.onclick = () => { if (b.dataset.p === 'thu' && !$('p-thu').hidden) dongCt(); mo(b.dataset.p); };
 
@@ -183,7 +185,8 @@ function hat(x, tu = 0) {
 /* Mở bằng app YouTube. Khi app đó đang nối với TV thì bài phát trên TV. */
 function moYt(x) { const a = el('a'); a.href = 'https://www.youtube.com/watch?v=' + x.id; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }
 function datYt(v) { $('yt-app').checked = v; document.body.classList.toggle('yt', v); }
-datYt(doc('ytapp', false) === true);
+/* Công tắc này không còn trong Cài đặt: ai từng bật thì tắt giúp, để bấm bài là hát ngay trong app */
+datYt(false); if (doc('ytapp', false)) ghi('ytapp', false);
 $('yt-app').onchange = () => { const v = $('yt-app').checked; ghi('ytapp', v); datYt(v); if (v && sanSang && !dangThu()) try { player.pauseVideo(); } catch {} };
 async function phatVideo(id, tu) {
   clearTimeout(henPhat); bao(''); tt = -1; daChay = false;
@@ -209,7 +212,7 @@ function loiVideo(ma) {
 function doiTt(s) {
   /* YouTube có thể báo 'hết' lần nữa của bài cũ ngay khi mở bài mới */
   if (s === 0 && !daChay) return;
-  tt = s;
+  tt = s; anSan();
   if (s === 1) {
     daChay = true;
     clearTimeout(henPhat); if ($('bao').textContent.startsWith('Bấm vào video')) bao(''); giuSang();
@@ -263,7 +266,7 @@ async function batThu() {
       if (x.n > x.sr * 600) dungThu('Bản thu tối đa 10 phút nên dừng ở đây.');
     };
     s.getAudioTracks()[0].onended = () => { if (thu === x) dungThu('Micro bị ngắt nên bản thu dừng ở đây.'); };
-    noiMon(x); dsMic(s); thu = x; ban = false; veVach(); $('rec').setAttribute('aria-pressed', 'true'); $('rec').setAttribute('aria-label', 'Dừng thu'); giuSang(); veThu();
+    noiMon(x); dsMic(s); thu = x; ban = false; veVach(); $('rec').setAttribute('aria-pressed', 'true'); $('rec').setAttribute('aria-label', 'Dừng thu'); giuSang(); document.body.classList.add('thu'); document.querySelector('main').scrollTop = 0; veThu();
     if (bai) phatVideo(bai.id, 0);
   } catch (e) {
     ban = false; phien('auto'); if (s) s.getTracks().forEach(t => t.stop());
@@ -321,16 +324,22 @@ let vtCu = 0;
 function veThu() {
   const x = thu; if (!x) return;
   $('rec').style.setProperty('--to', Math.min(1, x.dinh * 1.4).toFixed(2)); x.dinh *= 0.9;
-  $('gio').textContent = x.on || x.n ? clock(x.n / x.sr) : 'Chờ video';
+  $('gio').textContent = $('hat-gio').textContent = x.on || x.n ? clock(x.n / x.sr) : 'Chờ video';
+  $('hat-vach').firstChild.style.transform = $('vach-am').style.transform; $('hat-vach').firstChild.className = $('vach-am').className;
   if (x.on && x.nhac && performance.now() - vtCu > 250) { vtCu = performance.now(); x.lech.push(vt() - x.n / x.sr); }
   requestAnimationFrame(veThu);
 }
+/* Hát hỏng thì thu lại từ đầu. Đã thu hơn 10 giây thì hỏi lại một lần. */
+let boTimer = 0;
+function henBo(v) { clearTimeout(boTimer); $('hat-lai').classList.toggle('hoi', !!v); $('hat-lai').textContent = v ? 'Bấm lần nữa để bỏ bản này' : 'Hát lại từ đầu'; if (v) boTimer = setTimeout(henBo, 4000); }
+$('hat-lai').onclick = () => { if (!thu) return; if (thu.n > thu.sr * 10 && !$('hat-lai').classList.contains('hoi')) return henBo(true); dungThu('', true); batThu(); };
 const giua = a => a.length ? a.slice().sort((p, q) => p - q)[a.length >> 1] : 0;
-async function dungThu(lyDo) {
-  const x = thu; if (!x) return; thu = null; ban = true;
+async function dungThu(lyDo, bo) {
+  const x = thu; if (!x) return; thu = null; ban = true; document.body.classList.remove('thu'); henBo();
   x.s.getTracks().forEach(t => { t.onended = null; t.stop(); }); x.src.disconnect(); x.w.disconnect(); x.cam.disconnect(); if (x.mon) x.mon.disconnect(); x.w.port.onmessage = null; phien('auto');
   $('rec').removeAttribute('aria-pressed'); $('rec').setAttribute('aria-label', 'Thu giọng'); $('rec').style.removeProperty('--to'); $('gio').textContent = '';
   clearTimeout(henPhat); if (x.nhac && sanSang) try { player.pauseVideo(); } catch {}
+  if (bo) { ban = false; return; }
   if (x.n < x.sr) { ban = false; return bao('Bản thu ngắn quá nên không lưu.'); }
   const am = new Int16Array(x.n); let p = 0; for (const k of x.khoi) { am.set(k, p); p += k.length; } x.khoi = null;
   const tin = { ten: x.ten, vid: x.vid, ngay: Date.now(), sr: x.sr, dai: x.n / x.sr, lech: giua(x.lech), loa: x.loa };
