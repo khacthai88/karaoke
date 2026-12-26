@@ -76,7 +76,7 @@ function dongBan(x, [id, tua, kenh, dai]) {
 /* ---------- Tìm trực tiếp trên YouTube ----------
    Mỗi khoá có 100 lượt tìm một ngày, nên chỉ tự tìm khi kho không có bài, còn lại chờ bấm nút hoặc Enter; kết quả được nhớ 7 ngày. */
 const KHOA_CHUNG = typeof KHOA === 'string' ? KHOA : '';
-const HAN = 7 * 864e5, coKhoa = () => { const k = doc('khoa', ''); return (typeof k === 'string' && k) || KHOA_CHUNG; };
+const HAN = 7 * 864e5, coKhoa = () => { if (laApp) return 'app'; const k = doc('khoa', ''); return (typeof k === 'string' && k) || KHOA_CHUNG; };
 let nhoTim = doc('tim', {}), yt = null, hen = 0; if (!nhoTim || typeof nhoTim !== 'object' || Array.isArray(nhoTim)) nhoTim = {};
 const cauTim = q => { const s = q.trim().replace(/\s+/g, ' ').slice(0, 90); return /karaoke|beat|instrumental/i.test(s) ? s : s + ' karaoke'; };
 const chuThuong = s => new DOMParser().parseFromString(String(s), 'text/html').documentElement.textContent;
@@ -92,9 +92,9 @@ async function timYt(q) {
   if (cu && Date.now() - cu.n < HAN && Array.isArray(cu.r)) { x.ds = cu.r; return ve(); }
   ve();
   try {
-    const j = await goiYt('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', videoSyndicated: 'true', maxResults: 16, regionCode: 'VN', q: cau });
-    const ds = (j.items || []).filter(i => i.id && laId(i.id.videoId)).map(i => [i.id.videoId, chuThuong(i.snippet.title).slice(0, 120), chuThuong(i.snippet.channelTitle).slice(0, 60), '']);
-    if (ds.length) try { const d = await goiYt('videos', { part: 'contentDetails', id: ds.map(v => v[0]).join() }); for (const i of d.items || []) { const v = ds.find(v => v[0] === i.id); if (v) v[3] = doDai(i.contentDetails.duration); } } catch {}
+    const j = laApp ? null : await goiYt('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', videoSyndicated: 'true', maxResults: 16, regionCode: 'VN', q: cau });
+    const ds = laApp ? await May.tim(cau) : (j.items || []).filter(i => i.id && laId(i.id.videoId)).map(i => [i.id.videoId, chuThuong(i.snippet.title).slice(0, 120), chuThuong(i.snippet.channelTitle).slice(0, 60), '']);
+    if (ds.length && !laApp) try { const d = await goiYt('videos', { part: 'contentDetails', id: ds.map(v => v[0]).join() }); for (const i of d.items || []) { const v = ds.find(v => v[0] === i.id); if (v) v[3] = doDai(i.contentDetails.duration); } } catch {}
     x.ds = ds; nhoTim[f] = { n: Date.now(), r: ds };
     nhoTim = Object.fromEntries(Object.entries(nhoTim).filter(([, v]) => v && Date.now() - v.n < HAN).sort((a, b) => b[1].n - a[1].n).slice(0, 80)); ghi('tim', nhoTim);
   } catch (e) {
@@ -107,8 +107,8 @@ function henTim() {
   clearTimeout(hen); const q = $('q').value.trim(), tu = fold(q).split(' ').filter(Boolean);
   if (!coKhoa() || q.length < 3) return;
   const f = fold(cauTim(q)); if (nhoTim[f] && Date.now() - nhoTim[f].n < HAN) return void timYt(q);
-  if (SO.some(x => tu.every(w => x.f.includes(w)))) return;
-  hen = setTimeout(() => { if (!xemBan && $('q').value.trim() === q) timYt(q); }, 900);
+  if (!laApp && SO.some(x => tu.every(w => x.f.includes(w)))) return;
+  hen = setTimeout(() => { if (!xemBan && $('q').value.trim() === q) timYt(q); }, laApp ? 500 : 900);
 }
 const cauNay = () => xemBan ? xemBan.t + ' ' + (xemBan.a || '') : $('q').value;
 function dongYt(x) {
@@ -120,7 +120,7 @@ function dongYt(x) {
 function nutYt(q) {
   const b = $('tim-yt'), co = coKhoa() && q.trim() && !(yt && !yt.loi && yt.f === fold(cauTim(q)));
   b.hidden = !co; b.textContent = xemBan ? 'Tìm thêm bản khác trên YouTube' : 'Tìm "' + (q.length > 24 ? q.slice(0, 24) + '…' : q) + '" trên YouTube'; b.onclick = () => timYt(q);
-  if (coKhoa()) $('yt').textContent = 'Mở YouTube ở tab khác';
+  if (coKhoa()) $('yt').textContent = laApp ? 'Mở app YouTube' : 'Mở YouTube ở tab khác';
 }
 $('khoa').value = doc('khoa', '') || '';
 const veKhoa = () => { $('khoa-y').textContent = doc('khoa', '') ? 'Đang dùng khoá của bạn, 100 lượt tìm mỗi ngày.' : KHOA_CHUNG ? 'Đang dùng khoá chung của trang.' : 'Chưa có khoá, app chỉ tìm trong ' + SO.length + ' bài có sẵn.'; }; veKhoa();
@@ -163,6 +163,7 @@ $('huy').onclick = () => { chiHuy = !chiHuy; xemBan = null; ve(); };
 $('doi-ban').onclick = () => { xemBan = bai && cuaBan(bai.id); if (!xemBan) return; $('q').value = ''; mo('bai'); ve(); };
 $('ngau').onclick = () => { const b = dangHat(), ds = tatCa().filter(x => !b || x.id !== b.id); hat(ds[Math.floor(Math.random() * ds.length)]); };
 $('dan').onclick = async () => {
+  if (laApp) { $('q').focus(); return bao('Giữ ngón tay trong ô tìm rồi chọn Dán. Nhanh hơn: trong app YouTube bấm Chia sẻ rồi chọn Ung Dung Karaoke.', null, true); }
   let s = '';
   try { s = await navigator.clipboard.readText(); } catch { $('q').focus(); return bao('Trình duyệt chưa cho đọc. Giữ ngón tay trong ô tìm rồi chọn Dán.'); }
   const id = tuLink(s); if (id) hatLink(id); else bao('Chưa thấy link YouTube. Vào YouTube, bấm Chia sẻ, Sao chép đường liên kết rồi thử lại.');
@@ -236,6 +237,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Thu giọng ---------- */
+const camMic = laApp ? 'Chưa được phép dùng micro. Vào Cài đặt của điện thoại, Ứng dụng, Ung Dung Karaoke, Quyền, cho phép Micrô rồi thử lại.' : 'Chưa được phép dùng micro. Vào phần quyền của trang trong trình duyệt, cho phép Micrô rồi thử lại.';
 let ctx = null, thu = null, ban = false, loa = doc('loa', null);
 const dangThu = () => !!thu || ban;
 const phien = k => { try { if (navigator.audioSession) navigator.audioSession.type = k; } catch {} };
@@ -270,7 +272,7 @@ async function batThu() {
     if (bai) phatVideo(bai.id, 0);
   } catch (e) {
     ban = false; phien('auto'); if (s) s.getTracks().forEach(t => t.stop());
-    bao(e.name === 'NotAllowedError' ? 'Chưa được phép dùng micro. Vào phần quyền của trang trong trình duyệt, cho phép Micrô rồi thử lại.' : e.name === 'NotFoundError' ? 'Không tìm thấy micro.' : 'Không mở được micro. Đóng app khác đang dùng micro rồi thử lại.');
+    bao(e.name === 'NotAllowedError' ? camMic : e.name === 'NotFoundError' ? 'Không tìm thấy micro.' : 'Không mở được micro. Đóng app khác đang dùng micro rồi thử lại.');
   }
 }
 /* ---------- Chọn, thử và nghe micro ---------- */
@@ -302,7 +304,7 @@ async function batTho() {
     noiMon(tho); $('thu-mic').textContent = 'Tắt micro'; dsMic(s); veVach();
   } catch (e) {
     phien('auto'); if (s) s.getTracks().forEach(t => t.stop());
-    bao(e.name === 'NotAllowedError' ? 'Chưa được phép dùng micro. Vào phần quyền của trang trong trình duyệt, cho phép Micrô rồi thử lại.' : e.name === 'NotFoundError' ? 'Không tìm thấy micro.' : 'Không mở được micro. Đóng app khác đang dùng micro rồi thử lại.');
+    bao(e.name === 'NotAllowedError' ? camMic : e.name === 'NotFoundError' ? 'Không tìm thấy micro.' : 'Không mở được micro. Đóng app khác đang dùng micro rồi thử lại.');
   } finally { moTho = false; }
 }
 function tatTho() {
@@ -375,6 +377,7 @@ async function veThuDs() {
 
 /* ---------- Một bản thu: lọc, nghe lại, xuất file ---------- */
 let ct = null, nghe = null, file = null;
+const nutTao = laApp ? 'Lưu vào điện thoại' : 'Tạo file để lưu';
 const KEO = ['voice', 'nhac', 'echo', 'verb', 'sync', 'loc', 'choi'], so = id => +$(id).value;
 const GOC = l => l ? { voice: 100, nhac: 70, echo: 0, verb: 0, sync: 0, loc: 0, choi: 0, can: true } : { voice: 120, nhac: 70, echo: 30, verb: 25, sync: 100, loc: 50, choi: 50, can: true };
 async function moCt(tin, am) {
@@ -474,7 +477,7 @@ $('pos').oninput = () => { if (nghe) nghe.keo = true; viTri(); };
 $('pos').onchange = () => { if (!nghe) return; nghe.keo = false; const t = +$('pos').value; if (nghe.kem) { ngatTieng(); try { player.seekTo(t + ct.tin.lech, true); player.playVideo(); } catch {} clearTimeout(nghe.hen); nghe.hen = setTimeout(() => { if (nghe && !nghe.src && tt === 1) tiengTheoVideo(); }, 700); } else phatTieng(t); };
 setInterval(() => { if (!nghe || !nghe.src || nghe.keo) return; const t = nghe.t + Math.max(0, ctx.currentTime - nghe.t0); $('pos').value = Math.min(t, ct.tin.dai); viTri(); if (t >= ct.tin.dai) { dung(); $('pos').value = 0; viTri(); } }, 200);
 
-function boFile() { if (file) URL.revokeObjectURL(file.url); file = null; $('tao').hidden = false; $('tao').textContent = 'Tạo file để lưu'; $('gui').hidden = $('tai').hidden = true; }
+function boFile() { if (file) URL.revokeObjectURL(file.url); file = null; $('tao').hidden = false; $('tao').textContent = nutTao; $('gui').hidden = $('tai').hidden = true; }
 function wav(b) {
   const x = b.getChannelData(0), n = x.length, v = new DataView(new ArrayBuffer(44 + n * 2)); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(x[i]));
   const k = p > 0.98 ? 0.98 / p : 1, s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -488,12 +491,16 @@ $('tao').onclick = async () => {
     const sr = c.tin.sr, o = new OfflineAudioContext(1, Math.ceil((c.tin.dai + 1.5) * sr), sr), src = o.createBufferSource(); src.buffer = c.buf; chuoi(o, src, o.destination); src.start(0);
     const kq = wav(await o.startRendering()); if (ct !== c) return;
     const d = new Date(c.tin.ngay), hai = n => String(n).padStart(2, '0'), ten = (c.tin.ten.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Ban thu') + ` ${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())} ${hai(d.getHours())}${hai(d.getMinutes())}.wav`;
+    if (laApp) {
+      $('tao').textContent = 'Đang lưu…'; const uri = await May.luu(ten, new Blob([kq])); if (ct !== c) return;
+      file = { uri, url: '' }; $('tao').hidden = true; $('gui').hidden = false; bao('Đã lưu vào thư mục Music/Ung Dung Karaoke trên điện thoại.'); $('tao').disabled = false; return;
+    }
     const f = new File([kq], ten, { type: 'audio/wav' }); file = { f, url: URL.createObjectURL(f) };
     $('tai').href = file.url; $('tai').download = ten; $('tai').hidden = false; $('tao').hidden = true; $('gui').hidden = !(navigator.canShare && navigator.canShare({ files: [f] }));
-  } catch { bao('Không tạo được file. Đóng bớt app khác rồi thử lại.'); $('tao').textContent = 'Tạo file để lưu'; }
+  } catch { bao('Không tạo được file. Đóng bớt app khác rồi thử lại.'); $('tao').textContent = nutTao; }
   $('tao').disabled = false;
 };
-$('gui').onclick = async () => { try { await navigator.share({ files: [file.f] }); } catch (e) { if (e.name !== 'AbortError') bao('Không mở được bảng chia sẻ. Dùng nút Tải về máy.'); } };
+$('gui').onclick = async () => { if (laApp) return May.bao({ k: 'gui', uri: file.uri }); try { await navigator.share({ files: [file.f] }); } catch (e) { if (e.name !== 'AbortError') bao('Không mở được bảng chia sẻ. Dùng nút Tải về máy.'); } };
 $('xoa').onclick = async () => { if (!confirm('Xoá hẳn bản thu "' + ct.tin.ten + '"?')) return; const id = ct.tin.id; if (id) await lam('readwrite', (T, A) => { T.delete(id); A.delete(id); }).catch(() => {}); dongCt(); };
 
 /* ---------- Nối với TV: TV giữ hàng chờ và phát, máy này chỉ gửi lệnh ---------- */
@@ -571,7 +578,7 @@ $('tep').onchange = async () => {
   try { const i = new Image(); i.src = url; await i.decode(); const k = Math.min(1, 1000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = i.naturalWidth * k; c.height = i.naturalHeight * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', 0.82); ghi('anh', d); datAnh(d); bao('Đã đổi ảnh nền. Ảnh hiện khi chưa mở video.'); } catch { bao('Không mở được ảnh này.'); }
   URL.revokeObjectURL(url);
 };
-let moiCai = null; const daCai = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, laIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let moiCai = null; const daCai = laApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, laIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* Trình duyệt nhúng trong Threads, Messenger, Zalo… hay chặn micro và dễ mất bản thu */
 const nhung = !daCai && (/FBAN|FBAV|FB_IAB|Instagram|Barcelona|Zalo|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent) || (laIos && !/Safari\//.test(navigator.userAgent)));
 $('nhung').hidden = !nhung; $('nhung').textContent = 'Muốn thu giọng thì mở trang này bằng ' + (laIos ? 'Safari' : 'Chrome') + ': bấm dấu ba chấm rồi chọn mở bằng trình duyệt.';
@@ -584,6 +591,14 @@ datMau(['1', '2', '3'].includes(doc('mau', '1')) ? doc('mau', '1') : '1'); datLo
 { const q = new URLSearchParams(location.search), id = tuLink([q.get('url'), q.get('text'), q.get('title')].filter(Boolean).join(' ')); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   const c = doc('tv', null); veTvCu(); if (!tvTuLink() && !id && c && Noi.laMa(c.ma) && Date.now() - c.tuNoi < 6 * 3600e3) noiTv(c.ma);
   if (id) hatLink(id); }
+/* Trong app Android */
+if (laApp) {
+  $('cai-h').hidden = $('cai-y').hidden = true; $('gui').textContent = 'Gửi cho bạn bè';
+  $('ngoai-y').textContent = 'Thấy video ưng ý trong app YouTube thì bấm Chia sẻ rồi chọn Ung Dung Karaoke, bài sẽ mở ở đây.';
+  May.nghe.link = t => { const id = tuLink(String(t.s)); if (!id) return bao('Chưa thấy link YouTube trong nội dung vừa chia sẻ.'); mo('bai'); hatLink(id); };
+  May.nghe.lui = () => { if (dangThu()) return bao('Đang thu. Bấm nút đỏ để dừng trước.'); if ($('hoi').open) return $('hoi').close(); if (ct && !$('p-thu').hidden) return dongCt(); if ($('p-bai').hidden) return mo('bai'); if (xemBan) { xemBan = null; return ve(); } May.bao({ k: 'thoat' }); };
+  let sang = null; setInterval(() => { const v = dangThu() || tt === 1 || !!nghe; if (v !== sang) May.bao({ k: 'sang', v: sang = v }); }, 1000);
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- Ảnh chạy trong khung lúc chưa chọn bài, mỗi ảnh 5 giây ---------- */
