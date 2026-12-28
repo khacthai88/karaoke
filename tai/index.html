@@ -42,6 +42,7 @@ h1 span{display:block;width:fit-content;color:var(--vang);background:linear-grad
 .nut.phu2{background:transparent;color:var(--trang);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}.nut.phu2:hover{background:rgba(255,255,255,.14)}
 .tai .nho{flex-basis:100%}
 .nho{font-size:15px;color:#dbe6ff}
+.luot{flex-basis:100%;min-height:1.6em;font-weight:500}.luot b{color:var(--vang);font-weight:600;font-variant-numeric:tabular-nums}
 .chon{display:inline-flex;gap:4px;margin-top:24px;padding:4px;border-radius:12px;background:rgba(140,198,255,.16)}
 .chon button{min-height:46px;padding:0 24px;border:0;border-radius:9px;background:none;color:var(--trang);font:600 16px/1 "Be Vietnam Pro",sans-serif;cursor:pointer}
 .chon button[aria-pressed=true]{background:var(--trang);color:var(--dem)}
@@ -93,7 +94,8 @@ footer{margin-top:clamp(56px,8vw,96px);color:#a9bcf0;font-size:15px;max-width:68
   <h1><span>Hát nhạc Huy,</span><span>thu lại giọng bạn.</span></h1>
   <p class="gioi">App karaoke miễn phí cho Windows và Mac. Có sẵn 48 bài của Hà An Huy, muốn hát bài khác thì tìm ngay trên YouTube.</p>
   <div class="tai" id="tai"><a class="nut may" data-he="win" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMayTinh.zip">Tải cho Windows</a><a class="nut may phu2" data-he="mac" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMac.zip">Tải cho Mac</a><button class="nut dt" hidden>Gửi link sang máy tính</button>
-  <p class="nho"><span class="may">Windows 10 hoặc 11, loại 64-bit, 9,1 MB.<br>macOS 12 trở lên, chip M hoặc Intel, 16,7 MB, cần có Google Chrome.</span><span class="dt" hidden>App chỉ chạy trên máy tính Windows và Mac. Mở link này trên máy tính để tải.</span></p></div>
+  <p class="nho"><span class="may">Windows 10 hoặc 11, loại 64-bit, 9,1 MB.<br>macOS 12 trở lên, chip M hoặc Intel, 16,7 MB, cần có Google Chrome.</span><span class="dt" hidden>App chỉ chạy trên máy tính Windows và Mac. Mở link này trên máy tính để tải.</span></p>
+  <p class="luot" id="luot"></p></div>
 </div></div>
 <main class="khung">
   <div class="app"><img src="app.webp" width="1782" height="1075" alt="Màn hình chính của app: ảnh Hà An Huy, video, danh sách bài và phần chỉnh tiếng"></div>
@@ -149,6 +151,17 @@ const iPad=/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,cai=he=>{d
 document.querySelectorAll('[data-chon]').forEach(b=>b.onclick=()=>cai(b.dataset.chon));
 document.querySelectorAll('[data-he]').forEach(a=>a.addEventListener('click',()=>cai(a.dataset.he)));
 if(/Macintosh/.test(navigator.userAgent)&&!iPad){cai('mac');document.querySelectorAll('.tai').forEach(t=>{const w=t.querySelector('[data-he=win]'),m=t.querySelector('[data-he=mac]');w.before(m);m.classList.remove('phu2');w.classList.add('phu2')})}
+/* Tổng lượt tải mọi bản, lấy từ GitHub. Nhớ 10 phút để khỏi hỏi lại liên tục; không lấy được thì để trống */
+(async()=>{
+  const hien=n=>{const b=document.createElement('b');b.textContent=n.toLocaleString('vi-VN');document.getElementById('luot').replaceChildren('Đã có ',b,' lượt tải')};
+  let cu;try{cu=JSON.parse(localStorage.getItem('luot-tai'))}catch{}
+  if(cu?.n>0&&Date.now()-cu.luc<6e5)return hien(cu.n);
+  try{
+    const r=await fetch('https://api.github.com/repos/khacthai88/karaoke/releases?per_page=100');if(!r.ok)throw 0;
+    let n=0;for(const b of await r.json())for(const a of b.assets)if(/^Karaoke(MayTinh|Mac)\.zip$/.test(a.name))n+=a.download_count;
+    if(n>0){hien(n);try{localStorage.setItem('luot-tai',JSON.stringify({n,luc:Date.now()}))}catch{}}
+  }catch{if(cu?.n>0)hien(cu.n)}
+})();
 /* Trên điện thoại không tải được app, nên đổi nút thành gửi link */
 if(iPad||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){
   document.querySelectorAll('.may').forEach(e=>e.hidden=true);document.querySelectorAll('.dt').forEach(e=>e.hidden=false);
