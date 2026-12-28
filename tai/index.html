@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tải Ung Dung Karaoke cho Windows</title>
-<meta name="description" content="App karaoke miễn phí cho máy tính Windows. Có sẵn 48 bài của Hà An Huy, tìm thêm bài bất kỳ trên YouTube, thu âm và chỉnh giọng.">
+<title>Tải Ung Dung Karaoke cho Windows và Mac</title>
+<meta name="description" content="App karaoke miễn phí cho Windows và Mac. Có sẵn 48 bài của Hà An Huy, tìm thêm bài bất kỳ trên YouTube, thu âm và chỉnh giọng.">
 <meta name="theme-color" content="#1b3fb8">
 <link rel="icon" href="icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,13 @@ h1 span{display:block;width:fit-content;color:var(--vang);background:linear-grad
 .tai{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:32px}
 .nut{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:0 32px;border:0;border-radius:14px;background:var(--trang);color:var(--dem);font:600 19px/1.2 "Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer;transition:background-color .15s,transform .12s}
 .nut:hover{background:var(--vang)}.nut:active{transform:scale(.98)}
+.nut.phu2{background:transparent;color:var(--trang);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}.nut.phu2:hover{background:rgba(255,255,255,.14)}
+.tai .nho{flex-basis:100%}
 .nho{font-size:15px;color:#dbe6ff}
+.chon{display:inline-flex;gap:4px;margin-top:24px;padding:4px;border-radius:12px;background:rgba(140,198,255,.16)}
+.chon button{min-height:46px;padding:0 24px;border:0;border-radius:9px;background:none;color:var(--trang);font:600 16px/1 "Be Vietnam Pro",sans-serif;cursor:pointer}
+.chon button[aria-pressed=true]{background:var(--trang);color:var(--dem)}
+.buoc .mac li{grid-template-columns:clamp(44px,7vw,96px) minmax(0,1fr)}
 [hidden]{display:none!important}
 .app{margin-top:calc(-1*clamp(86px,20vw,280px))}
 .app img{width:100%;border-radius:clamp(8px,1.2vw,16px);box-shadow:0 0 0 1px rgba(140,198,255,.35),0 40px 90px -20px #03071f}
@@ -76,7 +82,7 @@ code{font-size:14px;overflow-wrap:anywhere;user-select:all}
 footer{margin-top:clamp(56px,8vw,96px);color:#a9bcf0;font-size:15px;max-width:68ch;text-wrap:pretty}
 @media(max-width:760px){
   .lam,.yen .khung{grid-template-columns:minmax(0,1fr)}
-  .buoc li{grid-template-columns:44px minmax(0,1fr)}.buoc li .anh{grid-column:1/-1;margin-top:10px}
+  .buoc li,.buoc .mac li{grid-template-columns:44px minmax(0,1fr)}.buoc li .anh{grid-column:1/-1;margin-top:10px}
   .nut{width:100%}
 }
 </style>
@@ -85,9 +91,9 @@ footer{margin-top:clamp(56px,8vw,96px);color:#a9bcf0;font-size:15px;max-width:68
 <div class="dau"><div class="khung">
   <header><svg id="ud" viewBox="80 135 965 775" fill="currentColor" role="img" aria-label="Ung Dung Karaoke"><g id="mu" transform="translate(0 -42)" hidden><path fill="#c4242c" d="M190 20C225-190 370-330 590-335C760-338 880-280 1035-205C960-165 885-150 800-150C850-90 930 0 985 70Z"/><path fill="#8f1219" opacity=".5" d="M1035-205C960-165 885-150 800-150C770-180 720-190 660-185C780-205 900-190 1035-205Z"/><circle cx="1110" cy="-205" r="72" fill="#fff"/><path fill="#fff" d="M150-5C190-50 260-25 330-35C420-60 480-30 560-35C680-45 780-30 860 20C930 45 1010 40 1035 95C1050 150 990 185 925 165C870 175 840 130 780 125C700 140 640 105 560 128C480 105 410 140 330 122C260 145 200 130 150 135C75 120 80 30 150-5Z"/></g><text x="97" y="234" textLength="928" lengthAdjust="spacingAndGlyphs">HA AN HUY</text><path fill-rule="evenodd" d="M97 268H352L385 445A78 78 0 1 0 412 512L376 268H580V510C580 640 470 750 335 750C205 750 97 645 97 510Z"/><path fill-rule="evenodd" d="M605 268H812C935 268 1025 385 1025 510C1025 640 925 750 790 750H762L741 575A76 76 0 1 0 705 508L738 750H535C545 640 605 640 605 510Z"/><text class="m2" id="chuk" x="97" y="902" textLength="928" lengthAdjust="spacingAndGlyphs">KARAOKE</text></svg><a href="#cai">Cách cài</a></header>
   <h1><span>Hát nhạc Huy,</span><span>thu lại giọng bạn.</span></h1>
-  <p class="gioi">App karaoke miễn phí cho máy tính Windows. Có sẵn 48 bài của Hà An Huy, muốn hát bài khác thì tìm ngay trên YouTube.</p>
-  <div class="tai" id="tai"><a class="nut may" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMayTinh.zip">Tải cho Windows</a><button class="nut dt" hidden>Gửi link sang máy tính</button>
-  <p class="nho"><span class="may">Bản 1.1.5, 9,1 MB. Windows 10 hoặc 11, loại 64-bit.</span><span class="dt" hidden>App chỉ chạy trên máy tính Windows. Mở link này trên máy tính để tải.</span></p></div>
+  <p class="gioi">App karaoke miễn phí cho Windows và Mac. Có sẵn 48 bài của Hà An Huy, muốn hát bài khác thì tìm ngay trên YouTube.</p>
+  <div class="tai" id="tai"><a class="nut may" data-he="win" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMayTinh.zip">Tải cho Windows</a><a class="nut may phu2" data-he="mac" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMac.zip">Tải cho Mac</a><button class="nut dt" hidden>Gửi link sang máy tính</button>
+  <p class="nho"><span class="may">Windows 10 hoặc 11, loại 64-bit, 9,1 MB.<br>macOS 12 trở lên, chip M hoặc Intel, 16,7 MB, cần có Google Chrome.</span><span class="dt" hidden>App chỉ chạy trên máy tính Windows và Mac. Mở link này trên máy tính để tải.</span></p></div>
 </div></div>
 <main class="khung">
   <div class="app"><img src="app.webp" width="1782" height="1075" alt="Màn hình chính của app: ảnh Hà An Huy, video, danh sách bài và phần chỉnh tiếng"></div>
@@ -102,37 +108,49 @@ footer{margin-top:clamp(56px,8vw,96px);color:#a9bcf0;font-size:15px;max-width:68
 
   <section class="buoc" id="cai">
     <h2>Cài trong 3 bước</h2>
-    <ol>
+    <div class="chon" role="group" aria-label="Chọn loại máy"><button data-chon="win" aria-pressed="true">Windows</button><button data-chon="mac" aria-pressed="false">Mac</button></div>
+    <div data-buoc="win"><ol>
       <li><b>1</b><div><h3>Tải file về</h3><p>Bấm <a href="#tai">Tải cho Windows</a> ở đầu trang. File tên KaraokeMayTinh.zip nằm trong thư mục Downloads (Tải xuống).</p></div></li>
       <li><b>2</b><div><h3>Giải nén</h3><p>Bấm một lần vào file, chọn Extract all (Giải nén tất cả), rồi bấm Extract. Đừng mở app khi còn nằm trong file zip.</p></div><div class="anh"><img src="giai-nen.webp" alt="Nút Extract all trên thanh công cụ của thư mục" loading="lazy"><i style="left:67.6%;top:4%;width:16.5%;height:36%"></i></div></li>
       <li><b>3</b><div><h3>Bấm đúp MO-KARAOKE</h3><p>Mở thư mục KaraokeMayTinh và bấm đúp file MO-KARAOKE. Lần sau mở bằng biểu tượng Karaoke ngoài Desktop.</p></div><div class="anh"><img src="mo-karaoke.webp" alt="File MO-KARAOKE trong thư mục vừa giải nén" loading="lazy"><i style="left:1.2%;top:78.5%;width:97.6%;height:17.5%"></i></div></li>
     </ol>
-    <p>Muốn xem kỹ hơn, mở <a href="Huong-dan-cai-dat-Karaoke.pdf">hướng dẫn có hình đầy đủ (PDF)</a>.</p>
+    <p>Muốn xem kỹ hơn, mở <a href="Huong-dan-cai-dat-Karaoke.pdf">hướng dẫn có hình đầy đủ (PDF)</a>.</p></div>
+    <div data-buoc="mac" class="mac" hidden><ol>
+      <li><b>1</b><div><h3>Tải và kéo vào Ứng dụng</h3><p>Bấm <a href="#tai">Tải cho Mac</a> ở đầu trang. Bấm đúp file KaraokeMac.zip để giải nén, rồi kéo Karaoke vào thư mục Ứng dụng (Applications).</p></div></li>
+      <li><b>2</b><div><h3>Bấm đúp Karaoke</h3><p>Máy báo chưa xác minh được app. Bấm Xong (Done), đừng bấm Chuyển vào Thùng rác.</p></div></li>
+      <li><b>3</b><div><h3>Cho phép mở, chỉ làm một lần</h3><p>Vào Cài đặt hệ thống, mục Quyền riêng tư và bảo mật, kéo xuống dưới rồi bấm Vẫn mở (Open Anyway) ở dòng nói về Karaoke. macOS sẽ hỏi mật khẩu máy hoặc Touch ID để xác nhận. Lần sau bấm đúp là mở.</p></div></li>
+    </ol></div>
   </section>
 </main>
 
 <div class="yen"><div class="khung">
-  <div><h2>Trước khi mở file</h2><p>Chỉ tải app từ trang này. App không đòi quyền quản trị, không hỏi mật khẩu, không bảo bạn tắt diệt virus và không thu tiền.</p></div>
+  <div><h2>Trước khi mở file</h2><p>Chỉ tải app từ trang này. App không hỏi mật khẩu trong cửa sổ của nó, không bảo bạn tắt diệt virus và không thu tiền.</p></div>
   <div>
     <details><summary>Windows hiện cảnh báo thì sao?</summary><p>Windows thường hỏi lại với file tải từ mạng. Nếu bạn tải từ đúng trang này, bấm Run (Chạy). Nếu bị chặn hẳn, bấm chuột phải vào file zip, chọn Properties, tích Unblock, bấm OK rồi giải nén lại.</p></details>
+    <details><summary>Vì sao máy Mac chặn app?</summary><p>Vì app miễn phí nên không đóng phí nhà phát triển hằng năm cho Apple. Nếu bạn tải từ đúng trang này thì làm theo bước 3 của phần cài cho Mac.</p></details>
     <details><summary>Bản thu của tôi có bị gửi đi đâu không?</summary><p>Không. Bản thu chỉ lưu vào thư mục bạn chọn trên máy. App dùng mạng để tìm và phát video YouTube, tải phông chữ và kiểm tra bản mới.</p></details>
-    <details><summary>Cần chuẩn bị gì để hát?</summary><p>Mạng, micro và nên có tai nghe để nhạc không lọt vào micro. App chạy bằng Google Chrome, máy không có Chrome thì dùng Microsoft Edge có sẵn.</p></details>
-    <details><summary>Có bản cho điện thoại hay máy Mac không?</summary><p>Chưa. App này chỉ chạy trên Windows 10 và 11.</p></details>
+    <details><summary>Cần chuẩn bị gì để hát?</summary><p>Mạng, micro và nên có tai nghe để nhạc không lọt vào micro. App chạy bằng Google Chrome. Máy Windows không có Chrome thì dùng Microsoft Edge có sẵn. Máy Mac cần cài Chrome, vì Safari không thu được nhạc.</p></details>
+    <details><summary>Có bản cho điện thoại không?</summary><p>Chưa. App này chỉ chạy trên máy tính Windows và Mac.</p></details>
     <details><summary>Gặp lỗi hoặc muốn góp ý thì báo ở đâu?</summary><p>Điền <a href="https://docs.google.com/forms/d/e/1FAIpQLSdxvzN22oBg3MYw4PFu3KJZJlP5i75658rSHQ0Gpw6f_u2E_w/viewform" target="_blank" rel="noopener">form góp ý</a>, không cần đăng nhập. Kể rõ đang làm gì thì lỗi và màn hình hiện gì để dễ tìm ra chỗ hỏng.</p></details>
-    <details><summary>Làm sao biết file tải về là bản gốc?</summary><p>So mã SHA-256 của KaraokeMayTinh.zip với mã này:<br><code>5E8C8AC990D0947CA7642903DAC6060EEB094F9C45829721B551680C58B4D653</code></p></details>
+    <details><summary>Làm sao biết file tải về là bản gốc?</summary><p>So mã SHA-256 của file với mã này.<br>KaraokeMayTinh.zip (Windows):<br><code>5E8C8AC990D0947CA7642903DAC6060EEB094F9C45829721B551680C58B4D653</code><br>KaraokeMac.zip (Mac):<br><code>4AC275D5F5D0AA4C2B492AC7A218DF0C724C563158FC6BFE7DF4D6CD04A34C69</code></p></details>
   </div>
 </div></div>
 
 <div class="khung cuoi">
   <h2>Giờ thì hát thôi</h2>
-  <div class="tai"><a class="nut may" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMayTinh.zip">Tải cho Windows</a><button class="nut dt" hidden>Gửi link sang máy tính</button></div>
+  <div class="tai"><a class="nut may" data-he="win" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMayTinh.zip">Tải cho Windows</a><a class="nut may phu2" data-he="mac" href="https://github.com/khacthai88/karaoke/releases/latest/download/KaraokeMac.zip">Tải cho Mac</a><button class="nut dt" hidden>Gửi link sang máy tính</button></div>
   <footer>Ung Dung Karaoke do fan làm, miễn phí, không phải sản phẩm chính thức của Hà An Huy hay ekip. Video và nhạc phát từ YouTube, thuộc về chủ sở hữu của chúng. <a href="https://docs.google.com/forms/d/e/1FAIpQLSdxvzN22oBg3MYw4PFu3KJZJlP5i75658rSHQ0Gpw6f_u2E_w/viewform" target="_blank" rel="noopener">Góp ý hoặc báo lỗi</a></footer>
 </div>
 <script>
 /* Mũ Noel chỉ hiện trong tháng 12, giống trong app */
 {const co=new Date().getMonth()===11,u=document.getElementById('ud');document.getElementById('mu').toggleAttribute('hidden',!co);document.getElementById('mu').style.display=co?'':'none';u.setAttribute('viewBox',co?'80 -387 1110 1297':'80 135 965 775')}
+/* Nút của loại máy đang dùng nổi hơn, phần hướng dẫn cũng mở theo */
+const iPad=/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,cai=he=>{document.querySelectorAll('[data-buoc]').forEach(e=>e.hidden=e.dataset.buoc!==he);document.querySelectorAll('[data-chon]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.chon===he))};
+document.querySelectorAll('[data-chon]').forEach(b=>b.onclick=()=>cai(b.dataset.chon));
+document.querySelectorAll('[data-he]').forEach(a=>a.addEventListener('click',()=>cai(a.dataset.he)));
+if(/Macintosh/.test(navigator.userAgent)&&!iPad){cai('mac');document.querySelectorAll('.tai').forEach(t=>{const w=t.querySelector('[data-he=win]'),m=t.querySelector('[data-he=mac]');w.before(m);m.classList.remove('phu2');w.classList.add('phu2')})}
 /* Trên điện thoại không tải được app, nên đổi nút thành gửi link */
-if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){
+if(iPad||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){
   document.querySelectorAll('.may').forEach(e=>e.hidden=true);document.querySelectorAll('.dt').forEach(e=>e.hidden=false);
   document.querySelectorAll('button.dt').forEach(b=>b.onclick=async()=>{const url=location.href.split('#')[0];try{if(navigator.share)return await navigator.share({title:document.title,url});await navigator.clipboard.writeText(url);b.textContent='Đã chép link'}catch(e){if(e.name!=='AbortError')b.textContent='Chép link trên thanh địa chỉ nhé'}});
 }
